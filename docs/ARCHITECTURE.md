@@ -1,6 +1,6 @@
 # Architecture
 
-Status: foundation implemented (2026-12-31). Prompt generation and progression logic are migrated as pure modules. Progression and world UI, and the world anchors, are not yet migrated.
+Status: foundation implemented (2026-12-31). Prompt generation and progression logic are migrated as pure modules. The progression screen is in the shell. The dashboard and the picker engine are not yet migrated.
 
 ## Layers
 
@@ -45,7 +45,8 @@ Dependency rules, as implemented:
 |---|---|---|
 | `draft/reset` | none | empty draft |
 | `character/identity-updated` | any of `name`, `gender`, `occupation` (text) | updates identity |
-| `character/section-updated` | `{ section: 'world' \| 'personality' \| 'appearance', fields }` | updates known fields in that section |
+| `character/section-updated` | `{ section: 'world' \| 'personality' \| 'appearance' \| 'background', fields }` | updates known fields in that section |
+| `progression/updated` | a partial progression config: `components`, `statBlock`, `stats`, `classCapabilities`, or one of `hp`, `mp`, `stamina`, `exp`, `level`, `inventory`, `surfacing` with text values | merges into the config; unknown fields are refused |
 | `draft/loaded` | a saved snapshot (schema version 1) | replaces the draft |
 
 ## Persistence
@@ -61,6 +62,7 @@ Dependency rules, as implemented:
 - `checkDependencies(id)` reports missing dependencies.
 - Registration does not run module code. Lifecycle hooks (`validate`, `initialize`, `contributeToPrompt`) are optional and are not called yet, since no module is enabled.
 - The progression descriptor is registered at startup (`src/app.js`). It declares the progression data path and contributes prompt text. Nothing calls its hooks beyond the prompt builder yet.
+- Progression edits go through `progression/updated`, which merges a validated patch into the progression config. The form logic that builds those patches lives in `src/features/progression/form.js` and never touches the DOM or the store.
 
 ## Prompt generation
 
@@ -75,7 +77,6 @@ Dependency rules, as implemented:
 
 ## Not yet in place
 
-- The full progression screen (the engine is migrated; there is no form for it yet).
 - The old file's picker engine and dashboard.
 - Stratus adapter.
 - Full shell design (navigation, component library).

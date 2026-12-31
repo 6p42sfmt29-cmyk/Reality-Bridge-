@@ -50,6 +50,52 @@
       <p id="status" class="status" role="status" aria-live="polite" data-state="ok"></p>
     </section>
 
+    <section aria-labelledby="progression-heading">
+      <h2 id="progression-heading">System and progression</h2>
+      <p class="settings-note">Tracking always runs in the background. Surfacing decides what the player sees.</p>
+
+      <div class="field"><label for="surfacing">Surfacing</label><select id="surfacing"></select><p id="surfacingHint" class="settings-note"></p></div>
+      <div class="field" id="surfacingCustomGroup" hidden><label for="surfacingCustom">Define custom system behaviour</label><textarea id="surfacingCustom" rows="3" placeholder="e.g., Tech implants are hidden from view; only alert on critical malfunction."></textarea></div>
+
+      <fieldset class="field"><legend>Tracked components</legend><div id="components" class="checks"></div></fieldset>
+
+      <div class="prog-field field" data-comp="Stats" hidden>
+        <label for="statBlock">Stat block</label><select id="statBlock"></select>
+        <label for="progStats">Stats</label><textarea id="progStats" rows="2" placeholder="e.g., Strength 10, Dexterity 12, Wits 8, Presence 9"></textarea>
+        <div><button type="button" id="deriveStatsBtn" class="chip-add">Recalculate HP, Stamina and MP from Stats</button></div>
+      </div>
+      <div class="prog-field field" data-comp="HP" hidden>
+        <span class="label">HP (base at level 1 / gain per level)</span>
+        <div class="pair"><input type="number" id="progHpMax" aria-label="HP base" placeholder="Base"><input type="number" id="progHpGain" aria-label="HP gain per level" placeholder="Gain per level"></div>
+      </div>
+      <div class="prog-field field" data-comp="MP" hidden>
+        <span class="label">MP (base at level 1 / gain per level)</span>
+        <div class="pair"><input type="number" id="progMpMax" aria-label="MP base" placeholder="Base"><input type="number" id="progMpGain" aria-label="MP gain per level" placeholder="Gain per level"></div>
+      </div>
+      <div class="prog-field field" data-comp="Stamina" hidden>
+        <span class="label">Stamina (base at level 1 / gain per level)</span>
+        <div class="pair"><input type="number" id="progStaminaMax" aria-label="Stamina base" placeholder="Base"><input type="number" id="progStaminaGain" aria-label="Stamina gain per level" placeholder="Gain per level"></div>
+      </div>
+      <div class="prog-field field" data-comp="EXP" hidden>
+        <label for="progExpRule">EXP (earned by)</label><input id="progExpRule" type="text" autocomplete="off" placeholder="e.g., completed scenes, overcoming obstacles">
+        <label for="expCurve">Level curve (EXP needed per level)</label><select id="expCurve"></select><p id="expHint" class="settings-note"></p>
+        <div id="customCurveGroup" hidden><label for="progCustomCurve">Custom curve (total EXP per level, from level 2)</label><input id="progCustomCurve" type="text" autocomplete="off" placeholder="e.g., 300, 900, 2700, 6500"><p class="settings-note">Levels past the list stay at its last value. Starting EXP follows the starting level.</p></div>
+      </div>
+      <div class="prog-field field" data-comp="Level" hidden>
+        <label for="startLevel">Level (start)</label><select id="startLevel"></select>
+      </div>
+      <div class="prog-field field" data-comp="Inventory" hidden>
+        <label for="progInventory">Inventory (starting items / carrying limit)</label>
+        <div class="pair"><textarea id="progInventory" rows="2" placeholder="e.g., Dagger, lockpicks, rope, 40 crowns"></textarea><input id="progInventoryLimit" type="text" autocomplete="off" aria-label="Carrying limit" placeholder="e.g., 10 items, or none"></div>
+      </div>
+      <div class="prog-field field" data-comp="Class Capabilities" hidden>
+        <label for="progCapabilities">Class capabilities</label>
+        <textarea id="progCapabilities" rows="2" placeholder="e.g., Enables: picking locks and disarming traps. Moving unseen."></textarea>
+        <p class="settings-note">What the class enables. Skills are not set here; they are gained during play.</p>
+        <div><button type="button" id="suggestBaselineBtn" class="chip-add">Suggest capabilities for current occupation</button></div>
+      </div>
+    </section>
+
     <section aria-labelledby="prompt-heading">
       <h2 id="prompt-heading">Prompt</h2>
       <p class="muted">Generated from the same checked record that save writes. Tracking is off in this build, so the progression part says so.</p>

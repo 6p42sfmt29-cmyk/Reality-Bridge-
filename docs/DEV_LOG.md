@@ -125,3 +125,20 @@
 - Custom ancestry is not checked for length or content.
 - The progression screen is not in the new shell.
 - Picker engine and dashboard remain only in the old file.
+
+## Progression screen (2026-12-31)
+
+### Verification
+- `npm test`: 326 of 326 pass.
+- `npm run test:e2e`: smoke 13 of 13, progression 27 of 27.
+- Legacy parity (scratch harness, not in the repo): ten step sequences run through the legacy page's own functions and buttons, then through the new reducer. Each compares starting values, stats, resources, EXP curve and components. All ten match. The sequences cover stat block presets, level changes, curve changes, custom curves, recalculation, and switching presets. The legacy page logged no errors.
+
+### Decisions
+- The Recalculate, stat-block and EXP-snap logic moved as written. Starting EXP is stored as text, as the old form stored it.
+- A stat block that derives no MP leaves MP unchanged, as before.
+- Surfacing and EXP hints come from the option lists, so the text matches the old pickers.
+- The legacy picker widgets are replaced with native controls. Behaviour is compared through the stored config, not the widgets.
+
+### Known gaps
+- Mobile browsers are not tested.
+- The dashboard and the old picker engine remain only in the old file.

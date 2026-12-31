@@ -16,6 +16,11 @@ import {
   PRIMARY_TONES, SECONDARY_MODIFIERS, MOTIVATIONS, FLAWS, ANCESTRIES, CUSTOM_ANCESTRY,
   ancestrySubtypesFor, validatePersonality,
 } from './features/personality/personality.js';
+import { EXP_CURVES, STAT_BLOCKS } from './features/progression/progression.js';
+import {
+  PROGRESSION_COMPONENT_OPTIONS, SURFACING_OPTIONS, LEVEL_OPTIONS,
+  presetPatch, recalculatePatch, snappedStartExp, suggestCapabilities,
+} from './features/progression/form.js';
 
 const store = createStore(initialSessionState(), sessionReducer);
 const registry = createRegistry();
@@ -33,6 +38,12 @@ const CHECK_GROUPS = {
   secondaryTones: { options: SECONDARY_MODIFIERS, section: 'personality', container: 'secondary-tones' },
   motivation: { options: MOTIVATIONS, section: 'personality', container: 'motivations' },
   flaw: { options: FLAWS, section: 'personality', container: 'flaws' },
+  components: {
+    options: PROGRESSION_COMPONENT_OPTIONS.map(o => o.value),
+    hints: Object.fromEntries(PROGRESSION_COMPONENT_OPTIONS.map(o => [o.value, o.hint])),
+    section: 'progression',
+    container: 'components',
+  },
 };
 
 function setStatus(message, ok = true) {
@@ -91,6 +102,11 @@ function setupOptions() {
   fillNamed($('ancestry'), ANCESTRIES, { blank: 'Choose an ancestry' });
   refreshSubtypes('');
 
+  fillNamed($('statBlock'), Object.keys(STAT_BLOCKS), { blank: 'No preset' });
+  fillNamed($('expCurve'), Object.keys(EXP_CURVES));
+  fillNamed($('startLevel'), LEVEL_OPTIONS);
+  fillNamed($('surfacing'), SURFACING_OPTIONS.map(o => o.value));
+
   for (const [key, group] of Object.entries(CHECK_GROUPS)) {
     const box = $(group.container);
     box.innerHTML = '';
@@ -99,6 +115,7 @@ function setupOptions() {
       const input = Object.assign(document.createElement('input'), { type: 'checkbox', value: option });
       input.dataset.group = key;
       label.append(input, ` ${option}`);
+      if (group.hints) label.title = group.hints[option];
       box.append(label);
     });
   }
@@ -132,7 +149,8 @@ function bindInputs() {
     if (!key) return;
     const group = CHECK_GROUPS[key];
     const values = [...document.querySelectorAll(`input[data-group="${key}"]:checked`)].map(i => i.value);
-    dispatchOrReport({ type: ACTION.SECTION_UPDATED, payload: { section: group.section, fields: { [key]: values } } });
+    if (group.section === 'progression') dispatchProgression({ [key]: values });
+    else dispatchOrReport({ type: ACTION.SECTION_UPDATED, payload: { section: group.section, fields: { [key]: values } } });
   });
 
   $('ancestry').addEventListener('change', (e) => {
@@ -156,6 +174,64 @@ function bindInputs() {
   $('hairStyleIndex').addEventListener('change', selection('hairStyleIndex', toInt));
   $('skinShade').addEventListener('input', selection('skinShade', toInt));
   $('physique').addEventListener('input', selection('physique', toInt));
+
+  bindProgression();
+}
+
+// Progression: text fields send on input and choices on change. Starting EXP is recalculated after any change that affects it.
+function bindProgression() {
+  const text = (id, payload) => $(id).addEventListener('input', (e) => dispatchProgression(payload(e.target.value)));
+  text('progStats', (v) => ({ stats: v }));
+  text('progHpMax', (v) => ({ hp: { max: v } }));
+  text('progHpGain', (v) => ({ hp: { gain: v } }));
+  text('progMpMax', (v) => ({ mp: { max: v } }));
+  text('progMpGain', (v) => ({ mp: { gain: v } }));
+  text('progStaminaMax', (v) => ({ stamina: { max: v } }));
+  text('progStaminaGain', (v) => ({ stamina: { gain: v } }));
+  text('progExpRule', (v) => ({ exp: { rule: v } }));
+  text('progInventory', (v) => ({ inventory: { items: v } }));
+  text('progInventoryLimit', (v) => ({ inventory: { limit: v } }));
+  text('progCapabilities', (v) => ({ classCapabilities: v }));
+  text('surfacingCustom', (v) => ({ surfacing: { customBehavior: v } }));
+
+  $('progCustomCurve').addEventListener('input', (e) => {
+    dispatchProgression({ exp: { custom: e.target.value } });
+    snapStart();
+  });
+  $('expCurve').addEventListener('change', (e) => {
+    dispatchProgression({ exp: { curve: e.target.value } });
+    snapStart();
+  });
+  $('startLevel').addEventListener('change', (e) => {
+    dispatchProgression({ level: { start: e.target.value } });
+    snapStart();
+  });
+  $('surfacing').addEventListener('change', (e) => dispatchProgression({ surfacing: { mode: e.target.value } }));
+
+  $('statBlock').addEventListener('change', (e) => {
+    const name = e.target.value;
+    dispatchProgression(name ? presetPatch(currentProgression(), name) : { statBlock: '' });
+    refreshProgressionControls();
+  });
+  $('deriveStatsBtn').addEventListener('click', () => {
+    const patch = recalculatePatch(currentProgression());
+    if (patch) dispatchProgression(patch);
+    refreshProgressionControls();
+  });
+  $('suggestBaselineBtn').addEventListener('click', () => {
+    const occupation = store.getState().draft.definition.identity.occupation;
+    if (!occupation) {
+      setStatus('Enter an occupation first.', false);
+      return;
+    }
+    const text = suggestCapabilities(occupation);
+    if (!text) {
+      setStatus(`No preset capabilities for "${occupation}". Define your own.`, false);
+      return;
+    }
+    dispatchProgression({ classCapabilities: text });
+    $('progCapabilities').value = text;
+  });
 }
 
 // Writes controls from state. Called only when state changes from outside the form (new draft, load).
@@ -176,10 +252,7 @@ function writeInputsFromState(draft) {
   $('skinShade').value = String(s.skinShade ?? 50);
   $('physique').value = String(s.physique ?? 50);
 
-  for (const [key, group] of Object.entries(CHECK_GROUPS)) {
-    const chosen = new Set(d.personality[key] || []);
-    document.querySelectorAll(`input[data-group="${key}"]`).forEach(i => { i.checked = chosen.has(i.value); });
-  }
+  syncCheckboxes(draft);
 
   const ancestry = d.background.ancestry || '';
   const known = ANCESTRIES.includes(ancestry);
@@ -187,6 +260,75 @@ function writeInputsFromState(draft) {
   $('ancestry-custom-group').hidden = known || !ancestry;
   $('ancestryCustom').value = known ? '' : ancestry;
   refreshSubtypes(known ? ancestry : '', d.background.ancestrySubtype || '');
+  writeProgressionInputs(draft);
+}
+
+// Checkbox lists: each one shows the option list, and ticks what the draft holds for it.
+function syncCheckboxes(draft) {
+  for (const [key, group] of Object.entries(CHECK_GROUPS)) {
+    const source = group.section === 'progression' ? draft.modules.progression.config[key] : draft.definition.personality[key];
+    const chosen = new Set(source || []);
+    document.querySelectorAll(`input[data-group="${key}"]`).forEach(i => { i.checked = chosen.has(i.value); });
+  }
+}
+
+function currentProgression() {
+  return store.getState().draft.modules.progression.config;
+}
+
+// Every progression change goes through here, so visibility and hints stay in step with the store.
+function dispatchProgression(payload) {
+  const result = dispatchOrReport({ type: ACTION.PROGRESSION_UPDATED, payload });
+  syncProgressionVisibility();
+  return result;
+}
+
+// Starting EXP always follows the level and curve in the store.
+function snapStart() {
+  const cfg = currentProgression();
+  dispatchProgression({ exp: { start: snappedStartExp(cfg.exp, cfg.level.start) } });
+}
+
+// Shows the fields for the tracked components, the custom-input boxes for the chosen curve or surfacing mode, and their hints.
+function syncProgressionVisibility() {
+  const cfg = currentProgression();
+  document.querySelectorAll('.prog-field').forEach(field => {
+    field.hidden = !cfg.components.includes(field.dataset.comp);
+  });
+  $('customCurveGroup').hidden = cfg.exp.curve !== 'Custom';
+  $('surfacingCustomGroup').hidden = cfg.surfacing.mode !== 'Custom';
+  $('expHint').textContent = (EXP_CURVES[cfg.exp.curve] || EXP_CURVES.Steady).hint;
+  $('surfacingHint').textContent = (SURFACING_OPTIONS.find(o => o.value === cfg.surfacing.mode) || {}).description || '';
+}
+
+// Writes the progression controls from config. Typing does not come through here, so the field being typed in is left alone.
+function writeProgressionInputs(draft) {
+  const cfg = draft.modules.progression.config;
+  $('statBlock').value = cfg.statBlock;
+  $('progStats').value = cfg.stats;
+  $('progHpMax').value = cfg.hp.max;
+  $('progHpGain').value = cfg.hp.gain;
+  $('progMpMax').value = cfg.mp.max;
+  $('progMpGain').value = cfg.mp.gain;
+  $('progStaminaMax').value = cfg.stamina.max;
+  $('progStaminaGain').value = cfg.stamina.gain;
+  $('progExpRule').value = cfg.exp.rule;
+  $('expCurve').value = cfg.exp.curve;
+  $('progCustomCurve').value = cfg.exp.custom;
+  $('startLevel').value = cfg.level.start;
+  $('progCapabilities').value = cfg.classCapabilities;
+  $('progInventory').value = cfg.inventory.items;
+  $('progInventoryLimit').value = cfg.inventory.limit;
+  $('surfacing').value = cfg.surfacing.mode;
+  $('surfacingCustom').value = cfg.surfacing.customBehavior;
+  syncProgressionVisibility();
+}
+
+// After a change that alters several controls at once (stat block, recalculate).
+function refreshProgressionControls() {
+  const { draft } = store.getState();
+  writeProgressionInputs(draft);
+  syncCheckboxes(draft);
 }
 
 // Shared by Save and Generate prompt: fills ids, derives text fields, then validates the result.

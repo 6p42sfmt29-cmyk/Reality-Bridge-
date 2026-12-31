@@ -1,15 +1,22 @@
 // Named actions and the reducer for the application session state.
 // Session state holds the working draft and the currently loaded snapshot. UI-only state (tabs, panels, focus) is not here.
 
-import { createDraft, normalizeRecord, SCHEMA_VERSION } from './schema.js';
+import { createDraft, normalizeRecord, SCHEMA_VERSION, PROGRESSION_CONFIG_FIELDS, emptyProgressionConfig } from './schema.js';
 
 export const ACTION = {
   DRAFT_RESET: 'draft/reset',
   IDENTITY_UPDATED: 'character/identity-updated',
   SECTION_UPDATED: 'character/section-updated',
   APPEARANCE_SELECTED: 'character/appearance-selected',
+  PROGRESSION_UPDATED: 'progression/updated',
   DRAFT_LOADED: 'draft/loaded',
 };
+
+// Progression config fields that hold a group of text values, and the keys each group may contain.
+const PROGRESSION_GROUPS = Object.fromEntries(
+  ['hp', 'mp', 'stamina', 'exp', 'level', 'inventory', 'surfacing'].map(k => [k, Object.keys(emptyProgressionConfig()[k])]),
+);
+const PROGRESSION_TEXT = ['statBlock', 'stats', 'classCapabilities'];
 
 // Fields each definition section accepts through SECTION_UPDATED. Identity has its own action.
 const SECTION_FIELDS = {
@@ -98,6 +105,46 @@ export function sessionReducer(state, action) {
       return {
         ok: true,
         state: { ...state, draft: { ...state.draft, definition: { ...state.draft.definition, appearance: { ...current, selections: { ...current.selections, ...payload } } } } },
+      };
+    }
+
+    case ACTION.PROGRESSION_UPDATED: {
+      const payload = action.payload;
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+        return { ok: false, errors: ['Progression update needs a payload object.'] };
+      }
+      const unknown = Object.keys(payload).filter(k => !PROGRESSION_CONFIG_FIELDS.includes(k));
+      const errors = unknown.length ? [`Unknown progression field(s): ${unknown.join(', ')}.`] : [];
+      const patch = {};
+      for (const [key, value] of Object.entries(payload)) {
+        if (key === 'components') {
+          if (!Array.isArray(value) || value.some(v => typeof v !== 'string')) errors.push('components must be a list of text.');
+          else patch.components = [...value];
+        } else if (PROGRESSION_TEXT.includes(key)) {
+          if (typeof value !== 'string') errors.push(`${key} must be text.`);
+          else patch[key] = value.trim();
+        } else if (PROGRESSION_GROUPS[key]) {
+          if (!value || typeof value !== 'object' || Array.isArray(value)) {
+            errors.push(`${key} must be an object.`);
+            continue;
+          }
+          const badKeys = Object.keys(value).filter(k => !PROGRESSION_GROUPS[key].includes(k));
+          if (badKeys.length) errors.push(`Unknown ${key} field(s): ${badKeys.join(', ')}.`);
+          const badValues = Object.entries(value).filter(([, v]) => typeof v !== 'string').map(([k]) => k);
+          if (badValues.length) errors.push(`${key} field(s) must be text: ${badValues.join(', ')}.`);
+          if (!badKeys.length && !badValues.length) patch[key] = Object.fromEntries(Object.entries(value).map(([k, v]) => [k, v.trim()]));
+        }
+        // Any other key is unknown and was reported above; it is never copied into the draft.
+      }
+      if (errors.length) return { ok: false, errors };
+      const progression = state.draft.modules.progression;
+      const config = { ...progression.config };
+      for (const [key, value] of Object.entries(patch)) {
+        config[key] = PROGRESSION_GROUPS[key] ? { ...config[key], ...value } : value;
+      }
+      return {
+        ok: true,
+        state: { ...state, draft: { ...state.draft, modules: { ...state.draft.modules, progression: { ...progression, config } } } },
       };
     }
 

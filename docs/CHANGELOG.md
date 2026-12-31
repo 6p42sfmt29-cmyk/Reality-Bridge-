@@ -60,3 +60,20 @@
 
 ### Changed
 - Background (ancestry and subtype) can be set through the section update action.
+
+## Progression screen (2026-12-31)
+
+### Added
+- `src/features/progression/form.js`: option lists moved verbatim (components, surfacing, capability presets, level list), `parseStats`, stat-block presets, recalculation, starting-EXP snapping and capability suggestions. Pure functions that return config patches.
+- `progression/updated` action: merges a validated patch into the draft's progression config. Nested groups (HP, EXP and so on) merge field by field, so setting one value keeps its siblings. Unknown fields and non-text values are refused, and every problem is reported.
+- Shell: a "System and progression" section with surfacing, tracked components, stat block, stats, HP, MP, stamina, EXP (rule, curve, custom curve), starting level, inventory, and class capabilities. Field IDs match the legacy form.
+- `tests/features/progression-form.test.mjs` and `tests/core/progression-action.test.mjs`.
+- `tests/e2e/progression.mjs`: 27 browser checks on the progression controls, including save and reload. `npm run test:e2e` runs it after the smoke test.
+
+### Changed
+- `schema.js`: the curve name list is now `EXP_CURVE_NAMES`, so it no longer shares a name with the curve definitions in `progression.js`.
+- `base.css`: paired input layout (`.pair`) and a label style for the progression form.
+
+### Not carried over
+- Legacy `normalizeProgression` and its saved-record handling. No saved characters exist.
+- The legacy picker widgets. Native selects and checkboxes replace them, with the same options and hints.

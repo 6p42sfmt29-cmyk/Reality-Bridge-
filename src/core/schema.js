@@ -5,7 +5,7 @@ export const SCHEMA_VERSION = 1;
 
 export const PROGRESSION_COMPONENTS = ['Stats', 'HP', 'MP', 'Stamina', 'EXP', 'Level', 'Class Capabilities', 'Inventory'];
 export const SURFACING_MODES = ['None', 'Contextual', 'Explicit', 'Custom'];
-export const EXP_CURVES = ['Steady', 'Accelerating', 'Doubling', 'D&D 5E', 'Custom'];
+export const EXP_CURVE_NAMES = ['Steady', 'Accelerating', 'Doubling', 'D&D 5E', 'Custom'];
 
 // Known keys per section. Anything else found in a section is kept under `extensions`, never dropped.
 const KNOWN = {
@@ -19,6 +19,9 @@ const KNOWN = {
   progression: ['enabled', 'config', 'state'],
   progressionConfig: ['components', 'statBlock', 'stats', 'hp', 'mp', 'stamina', 'exp', 'level', 'classCapabilities', 'inventory', 'surfacing'],
 };
+
+// Field names the progression config accepts. Unknown names are kept in extensions, never dropped.
+export const PROGRESSION_CONFIG_FIELDS = KNOWN.progressionConfig;
 
 export function emptyProgressionConfig() {
   return {
@@ -153,7 +156,7 @@ export function validateRecord(record) {
   if (!Array.isArray(cfg.components) || cfg.components.some(c => !PROGRESSION_COMPONENTS.includes(c))) errors.push('Progression components contain an unknown entry.');
   if (!SURFACING_MODES.includes(cfg.surfacing.mode)) errors.push(`Surfacing mode must be one of: ${SURFACING_MODES.join(', ')}.`);
   if (cfg.surfacing.mode === 'Custom' && !cfg.surfacing.customBehavior.trim()) errors.push('Custom surfacing needs a behaviour description.');
-  if (!EXP_CURVES.includes(cfg.exp.curve)) errors.push(`EXP curve must be one of: ${EXP_CURVES.join(', ')}.`);
+  if (!EXP_CURVE_NAMES.includes(cfg.exp.curve)) errors.push(`EXP curve must be one of: ${EXP_CURVE_NAMES.join(', ')}.`);
   return errors;
 }
 

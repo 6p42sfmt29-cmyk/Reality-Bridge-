@@ -28,3 +28,8 @@ legend { color: var(--muted); font-size: 0.9rem; padding: 0 4px; }
 .checks label { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--text); }
 .checks input { width: 20px; height: 20px; }
 select { width: 100%; min-height: 44px; padding: 8px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; }
+
+/* Paired inputs in the progression form (base and gain, or max and gain). */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pair > * { min-width: 0; }
+.label { font-weight: 600; }

@@ -59,3 +59,25 @@
 - The `startingBaseline` legacy key is not handled, since no legacy records exist.
 - Stage 0 baseline prompts are captured but no test compares them yet.
 - Save semantics (append-only, parent links) are decided by default and should be confirmed with David.
+
+## 2026-12-31: prompt generation and progression logic
+
+### Approach
+- Dependencies of the prompt generator were computed from the source with an AST walk (27 declarations), not by reading the file. Only one of them touched the page: the final write to the output element.
+- Declarations were copied verbatim into two modules and exported. Changes were limited to: the `classSkills` rename (3 occurrences), the generator taking a view instead of reading a global, and returning text instead of writing to the page.
+- The generator's input is a flat view built from the canonical record (`toPromptView`). That lets the generator body stay as it was.
+- Legacy normalization (`normalizeProgression`, the `startingBaseline` path) is not carried over. No legacy records exist.
+
+### Verification
+- Captured 60 prompts from the single-file build (every stat block × EXP curve × surfacing mode, with all eight components tracked) plus 3 baseline characters. Each was converted to a canonical record and checked for validity: all 63 valid.
+- `npm test`: 108 of 108 pass. Prompt comparisons are byte-for-byte. Sanity checks confirmed a changed level or world anchor changes the output, and the generator does not mutate its input.
+- Registry accepts the progression descriptor and rejects a conflicting one.
+
+### Not migrated and why
+- World anchors, genre spectrums, anchor lookup and the appearance description builder: they are needed for the new shell to produce a prompt. Without them, a prompt from the new shell would have an empty anchor and appearance text, so the shell does not yet offer prompt generation.
+- Progression, world and personality screens and the picker engine: the next feature cycle.
+
+### Known risks
+- Fixture prompts are the old build's output. If the old prompt had a flaw, the new one repeats it. Wording and logic are the spec, so this is intentional for now.
+- Two constants share a name in different modules: `EXP_CURVES` is a list in `schema.js` and an object of curves in `progression.js`. Rename one in the next cleanup.
+- The fixtures were built with a one-off conversion from the old object shape (`tests/fixtures/baseline`). That conversion is not in the repo; the canonical records it produced are.

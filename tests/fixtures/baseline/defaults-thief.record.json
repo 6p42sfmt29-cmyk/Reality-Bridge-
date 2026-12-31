@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "characterId": "fixture-defaults-thief",
+  "snapshotId": "fixture-defaults-thief-1",
+  "parentSnapshotId": null,
+  "createdAt": "2026-12-31T21:29:59.906Z",
+  "updatedAt": "2026-12-31T21:29:59.906Z",
+  "definition": {
+    "identity": {
+      "name": "Defaults Thief",
+      "gender": "Male",
+      "occupation": "Thief"
+    },
+    "background": {
+      "text": "",
+      "ancestry": "",
+      "ancestrySubtype": ""
+    },
+    "appearance": {
+      "description": "Short Cropped Platinum Blonde hair, Pale Blue eyes, Medium skin, Average build. Scarred.",
+      "traits": [
+        "Scarred"
+      ],
+      "selections": {
+        "skinShade": "50",
+        "physique": "50"
+      }
+    },
+    "personality": {
+      "primaryTone": "Comedic",
+      "secondaryTones": [],
+      "motivation": [],
+      "flaw": []
+    },
+    "world": {
+      "genre": "Fantasy",
+      "genreVariation": "Low Fantasy",
+      "name": "",
+      "lore": "",
+      "anchor": "A tavern built into weathered stone, firelight catching on worn wood and brass. The air carries woodsmoke and ale. Outside, the night holds the weight of old mountains."
+    },
+    "narrative": {}
+  },
+  "modules": {
+    "progression": {
+      "enabled": true,
+      "config": {
+        "components": [],
+        "statBlock": "",
+        "stats": "",
+        "hp": {
+          "max": "",
+          "gain": ""
+        },
+        "mp": {
+          "max": "",
+          "gain": ""
+        },
+        "stamina": {
+          "max": "",
+          "gain": ""
+        },
+        "exp": {
+          "start": "0",
+          "rule": "",
+          "curve": "Steady",
+          "custom": ""
+        },
+        "level": {
+          "start": "1"
+        },
+        "classCapabilities": "",
+        "inventory": {
+          "items": "",
+          "limit": ""
+        },
+        "surfacing": {
+          "mode": "None",
+          "customBehavior": ""
+        }
+      },
+      "state": {}
+    }
+  },
+  "runtime": {
+    "enabled": false,
+    "state": {}
+  },
+  "extensions": {}
+}

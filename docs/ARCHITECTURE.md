@@ -1,6 +1,6 @@
 # Architecture
 
-Status: foundation implemented (2026-12-31). Feature modules are not yet migrated.
+Status: foundation implemented (2026-12-31). Prompt generation and progression logic are migrated as pure modules. Progression and world UI, and the world anchors, are not yet migrated.
 
 ## Layers
 
@@ -15,6 +15,9 @@ index.html
        ├─ src/services/         side effects behind a boundary
        │    ├─ storage.js       IndexedDB repository (the only module that talks to IndexedDB)
        │    └─ transfer.js      export and all-or-nothing import of a JSON file
+       ├─ src/features/         feature logic (pure; no DOM, no storage)
+       │    ├─ progression/     progression rules and text; descriptor.js declares the module
+       │    └─ prompt/          prompt generation: buildPromptFromRecord(record) and the view adapter
        └─ src/styles/           design tokens and base layout
 ```
 
@@ -55,9 +58,16 @@ Dependency rules, as implemented:
 - Registration does not run module code. Lifecycle hooks (`validate`, `initialize`, `contributeToPrompt`) are optional and are not called yet, since no module is enabled.
 - No feature modules are registered in this build.
 
+## Prompt generation
+
+- `buildPromptFromRecord(record)` is the single entry point. It reads a canonical snapshot and returns text. It does not write to the page or change its input.
+- `toPromptView(record)` maps the canonical fields to the flat names the generator uses. The generator text itself is unchanged from the single-file build.
+- Verified against 63 captured prompts from the single-file build (3 characters plus all 60 stat block × EXP curve × surfacing combinations). Output is identical.
+
 ## Not yet in place
 
-- Prompt generation (still in `reality_bridge_test.html`; to be moved as a pure function of the snapshot).
+- World anchors and genre spectrums (static configuration and the anchor lookup). Needed before the new shell can produce a prompt.
+- Appearance description builder (currently built from form controls in the single-file build).
 - Progression, world and personality screens.
 - Stratus adapter.
 - Full shell design (navigation, component library).

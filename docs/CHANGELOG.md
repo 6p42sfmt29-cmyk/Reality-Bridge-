@@ -18,3 +18,18 @@
 
 ### Not included
 - Prompt generation, progression, world and personality screens, Stratus adapter, legacy record migration (no saved characters to preserve).
+
+## Prompt generation and progression logic (2026-12-31)
+
+### Added
+- `src/features/prompt/prompt.js`: `buildPromptFromRecord(record)`, a pure prompt generator. Wording unchanged from the single-file build.
+- `src/features/progression/progression.js`: progression rules, EXP curves, stat blocks, live state, surfacing and growth text. Pure.
+- `src/features/progression/descriptor.js`: progression module descriptor, registered through the registry.
+- Regression fixtures: 63 prompts captured from the single-file build (`tests/fixtures/baseline/`), with the canonical records behind them.
+
+### Changed
+- Legacy key `classSkills` is `classCapabilities` in progression code.
+- The generator returns text instead of writing to the page.
+
+### Unchanged
+- `reality_bridge_test.html` (blob `48a9a75`).

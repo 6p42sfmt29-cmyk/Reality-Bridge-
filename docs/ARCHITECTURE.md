@@ -18,6 +18,7 @@ index.html
        ├─ src/features/         feature logic (pure; no DOM, no storage)
        │    ├─ progression/     progression rules and text; descriptor.js declares the module
        │    ├─ prompt/          prompt generation: buildPromptFromRecord(record) and the view adapter
+       │    ├─ personality/     tone, modifier, motivation, flaw and ancestry options; option checks
        │    ├─ world/           genre spectrums, world anchors and the anchor lookup
        │    ├─ appearance/      option lists, label bands and the appearance sentence
        │    └─ derive.js        derived fields (anchor, appearance text) computed before save
@@ -74,7 +75,7 @@ Dependency rules, as implemented:
 
 ## Not yet in place
 
-- Personality screen (secondary tones, motivations, flaws, ancestry) and the full progression screen. The shell has a plain tone field only.
+- The full progression screen (the engine is migrated; there is no form for it yet).
 - The old file's picker engine and dashboard.
 - Stratus adapter.
 - Full shell design (navigation, component library).

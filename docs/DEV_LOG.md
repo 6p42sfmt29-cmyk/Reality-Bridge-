@@ -104,3 +104,24 @@
 - Personality (secondary tones, motivations, flaws, ancestry) and the full progression screen are not in the new shell.
 - Picker engine and dashboard remain only in the old file.
 - The shell's tone field is free text; the old build offered fixed options. Fixed options belong with the personality screen.
+
+## 2026-12-31: personality screen
+
+### Approach
+- Option lists copied verbatim from the single-file build (6 declarations, no DOM access).
+- The shell's choice controls send whole lists, so the store always matches what is ticked.
+- Custom ancestry is free text. A subtype is accepted only when the ancestry has subtypes, matching the old form.
+
+### Verification
+- `npm test`: 309 of 309 pass. Covers option sizes, all 63 captured characters pass personality checks, rejection of unknown and mismatched choices, background and list updates.
+- Parity: the old build and the new shell, given identical inputs including secondary tones (Gritty, Heroic), motivation (Love), flaw (Pride), ancestry (Elf, Wood Elf), produce identical prompts (4,523 characters).
+- `npm run test:e2e`: 13 of 13 pass, with the new dropdowns and checkboxes.
+
+### Decisions
+- Option checks are in the shell's save, prompt and import paths. The store itself stores any text the section update accepts, as before. Option checks happen at the edges, so the state can hold a choice that a later check rejects.
+- Import reports every option problem and writes nothing.
+
+### Known gaps
+- Custom ancestry is not checked for length or content.
+- The progression screen is not in the new shell.
+- Picker engine and dashboard remain only in the old file.

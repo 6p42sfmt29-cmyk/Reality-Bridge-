@@ -16,6 +16,7 @@ const SECTION_FIELDS = {
   world: ['genre', 'genreVariation', 'name', 'lore'],
   personality: ['primaryTone', 'secondaryTones', 'motivation', 'flaw'],
   appearance: ['traits'],
+  background: ['text', 'ancestry', 'ancestrySubtype'],
 };
 
 export function initialSessionState() {

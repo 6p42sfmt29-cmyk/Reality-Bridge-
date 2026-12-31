@@ -44,6 +44,12 @@ Schema version 1. Defined in `src/core/schema.js`.
 }
 ```
 
+## Choice lists
+
+- Primary tone, secondary tones, motivations, flaws and ancestry subtypes must come from their option lists (`src/features/personality/personality.js`).
+- Ancestry may be free text when the user picks Custom. A subtype is only allowed for a known ancestry that has subtypes.
+- Checked on save, on prompt generation and on import (import reports every problem and writes nothing).
+
 ## Derived fields
 
 - `world.anchor` is `getWorldAnchor(genre, genreVariation)`.

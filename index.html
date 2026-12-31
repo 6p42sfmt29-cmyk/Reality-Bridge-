@@ -22,7 +22,17 @@
 
       <div class="field"><label for="genre">Genre</label><select id="genre"></select></div>
       <div class="field"><label for="genreVariation">Genre variation</label><select id="genreVariation"></select></div>
-      <div class="field"><label for="tone">Primary tone</label><input id="tone" type="text" autocomplete="off"></div>
+      <div class="field"><label for="tone">Primary tone</label><select id="tone"></select></div>
+      <fieldset class="field"><legend>Secondary tones</legend><div id="secondary-tones" class="checks"></div></fieldset>
+
+      <h3>Background</h3>
+      <div class="field"><label for="ancestry">Ancestry</label><select id="ancestry"></select></div>
+      <div class="field" id="ancestry-custom-group" hidden><label for="ancestryCustom">Custom ancestry</label><input id="ancestryCustom" type="text" autocomplete="off"></div>
+      <div class="field" id="ancestry-sub-group" hidden><label for="ancestrySub">Subtype</label><select id="ancestrySub"></select></div>
+
+      <h3>Motivation and flaw</h3>
+      <fieldset class="field"><legend>Motivations</legend><div id="motivations" class="checks"></div></fieldset>
+      <fieldset class="field"><legend>Flaws</legend><div id="flaws" class="checks"></div></fieldset>
 
       <h3>Appearance</h3>
       <div class="field"><label for="eyeColorIndex">Eye colour</label><select id="eyeColorIndex"></select></div>

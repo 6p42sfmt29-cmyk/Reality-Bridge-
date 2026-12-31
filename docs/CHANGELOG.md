@@ -50,3 +50,13 @@
 ### Verified
 - Anchor and appearance text reproduce the single-file build for all 63 captured characters.
 - A browser run with identical inputs in the old and new builds produces identical prompts (4,232 characters).
+
+## Personality screen (2026-12-31)
+
+### Added
+- `src/features/personality/personality.js`: option lists moved verbatim, custom ancestry constant, subtype lookup, and `validatePersonality`.
+- Shell: primary tone dropdown, secondary tone, motivation and flaw checkboxes, ancestry dropdown with custom text and subtype dropdown.
+- Personality checks run on save, on prompt generation and on import.
+
+### Changed
+- Background (ancestry and subtype) can be set through the section update action.

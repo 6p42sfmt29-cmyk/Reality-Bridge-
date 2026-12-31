@@ -12,6 +12,10 @@ import { buildPromptFromRecord } from './features/prompt/prompt.js';
 import { progressionDescriptor } from './features/progression/descriptor.js';
 import { GENRE_SPECTRUMS } from './features/world/world.js';
 import { EYE_COLORS, HAIR_COLORS, HAIR_STYLES } from './features/appearance/appearance.js';
+import {
+  PRIMARY_TONES, SECONDARY_MODIFIERS, MOTIVATIONS, FLAWS, ANCESTRIES, CUSTOM_ANCESTRY,
+  ancestrySubtypesFor, validatePersonality,
+} from './features/personality/personality.js';
 
 const store = createStore(initialSessionState(), sessionReducer);
 const registry = createRegistry();
@@ -23,6 +27,13 @@ const statusEl = $('status');
 const listEl = $('saved-list');
 const previewEl = $('preview');
 const promptEl = $('prompt-output');
+
+// Checkbox groups: list name -> option list, and the record path each list is stored under.
+const CHECK_GROUPS = {
+  secondaryTones: { options: SECONDARY_MODIFIERS, section: 'personality', container: 'secondary-tones' },
+  motivation: { options: MOTIVATIONS, section: 'personality', container: 'motivations' },
+  flaw: { options: FLAWS, section: 'personality', container: 'flaws' },
+};
 
 function setStatus(message, ok = true) {
   statusEl.textContent = message;
@@ -39,17 +50,32 @@ function renderPreview(state) {
   previewEl.textContent = JSON.stringify(state.draft.definition, null, 2);
 }
 
-function fillOptions(select, values) {
+function fillOptions(select, values, { blank = null } = {}) {
   select.innerHTML = '';
+  if (blank !== null) select.append(new Option(blank, ''));
   values.forEach((label, i) => select.append(new Option(label, String(i))));
+}
+
+function fillNamed(select, values, { blank = null } = {}) {
+  select.innerHTML = '';
+  if (blank !== null) select.append(new Option(blank, ''));
+  values.forEach(label => select.append(new Option(label, label)));
 }
 
 function fillGenreVariations(genre, selected) {
   const select = $('genreVariation');
   const spectrum = GENRE_SPECTRUMS[genre] || [];
-  select.innerHTML = '';
-  spectrum.forEach(label => select.append(new Option(label, label)));
+  fillNamed(select, spectrum);
   select.value = selected && spectrum.includes(selected) ? selected : (spectrum[0] || '');
+}
+
+// Subtype options follow the ancestry choice. Hidden when the ancestry has none.
+function refreshSubtypes(ancestry, selected = '') {
+  const subtypes = ancestrySubtypesFor(ancestry);
+  const group = $('ancestry-sub-group');
+  group.hidden = subtypes.length === 0;
+  fillNamed($('ancestrySub'), subtypes, { blank: 'No subtype' });
+  $('ancestrySub').value = subtypes.includes(selected) ? selected : '';
 }
 
 function setupOptions() {
@@ -60,6 +86,22 @@ function setupOptions() {
   fillOptions($('hairColorIndex'), HAIR_COLORS);
   fillOptions($('hairStyleIndex'), HAIR_STYLES);
   fillGenreVariations('', '');
+
+  fillNamed($('tone'), PRIMARY_TONES, { blank: 'Choose a tone' });
+  fillNamed($('ancestry'), ANCESTRIES, { blank: 'Choose an ancestry' });
+  refreshSubtypes('');
+
+  for (const [key, group] of Object.entries(CHECK_GROUPS)) {
+    const box = $(group.container);
+    box.innerHTML = '';
+    group.options.forEach(option => {
+      const label = document.createElement('label');
+      const input = Object.assign(document.createElement('input'), { type: 'checkbox', value: option });
+      input.dataset.group = key;
+      label.append(input, ` ${option}`);
+      box.append(label);
+    });
+  }
 }
 
 function dispatchOrReport(action) {
@@ -81,8 +123,31 @@ function bindInputs() {
   $('genreVariation').addEventListener('change', (e) => {
     dispatchOrReport({ type: ACTION.SECTION_UPDATED, payload: { section: 'world', fields: { genreVariation: e.target.value } } });
   });
-  $('tone').addEventListener('input', (e) => dispatchOrReport({ type: ACTION.SECTION_UPDATED, payload: { section: 'personality', fields: { primaryTone: e.target.value } } }));
+  $('tone').addEventListener('change', (e) => dispatchOrReport({ type: ACTION.SECTION_UPDATED, payload: { section: 'personality', fields: { primaryTone: e.target.value } } }));
   $('traits').addEventListener('input', (e) => dispatchOrReport({ type: ACTION.SECTION_UPDATED, payload: { section: 'appearance', fields: { traits: e.target.value.split(',') } } }));
+
+  // Checkbox groups send the whole list each time, so state always matches what is ticked.
+  document.addEventListener('change', (e) => {
+    const key = e.target.dataset && e.target.dataset.group;
+    if (!key) return;
+    const group = CHECK_GROUPS[key];
+    const values = [...document.querySelectorAll(`input[data-group="${key}"]:checked`)].map(i => i.value);
+    dispatchOrReport({ type: ACTION.SECTION_UPDATED, payload: { section: group.section, fields: { [key]: values } } });
+  });
+
+  $('ancestry').addEventListener('change', (e) => {
+    const choice = e.target.value;
+    $('ancestry-custom-group').hidden = choice !== CUSTOM_ANCESTRY;
+    refreshSubtypes(choice);
+    const ancestry = choice === CUSTOM_ANCESTRY ? $('ancestryCustom').value.trim() : choice;
+    dispatchOrReport({ type: ACTION.SECTION_UPDATED, payload: { section: 'background', fields: { ancestry, ancestrySubtype: '' } } });
+  });
+  $('ancestryCustom').addEventListener('input', (e) => {
+    dispatchOrReport({ type: ACTION.SECTION_UPDATED, payload: { section: 'background', fields: { ancestry: e.target.value } } });
+  });
+  $('ancestrySub').addEventListener('change', (e) => {
+    dispatchOrReport({ type: ACTION.SECTION_UPDATED, payload: { section: 'background', fields: { ancestrySubtype: e.target.value } } });
+  });
 
   const selection = (key, parse) => (e) => dispatchOrReport({ type: ACTION.APPEARANCE_SELECTED, payload: { [key]: parse(e.target.value) } });
   const toInt = (v) => parseInt(v, 10);
@@ -103,19 +168,32 @@ function writeInputsFromState(draft) {
   fillGenreVariations(d.world.genre, d.world.genreVariation);
   $('tone').value = d.personality.primaryTone;
   $('traits').value = d.appearance.traits.join(', ');
+
   const s = d.appearance.selections || {};
   $('eyeColorIndex').value = String(s.eyeColorIndex ?? 0);
   $('hairColorIndex').value = String(s.hairColorIndex ?? 0);
   $('hairStyleIndex').value = String(s.hairStyleIndex ?? 0);
   $('skinShade').value = String(s.skinShade ?? 50);
   $('physique').value = String(s.physique ?? 50);
+
+  for (const [key, group] of Object.entries(CHECK_GROUPS)) {
+    const chosen = new Set(d.personality[key] || []);
+    document.querySelectorAll(`input[data-group="${key}"]`).forEach(i => { i.checked = chosen.has(i.value); });
+  }
+
+  const ancestry = d.background.ancestry || '';
+  const known = ANCESTRIES.includes(ancestry);
+  $('ancestry').value = known ? ancestry : (ancestry ? CUSTOM_ANCESTRY : '');
+  $('ancestry-custom-group').hidden = known || !ancestry;
+  $('ancestryCustom').value = known ? '' : ancestry;
+  refreshSubtypes(known ? ancestry : '', d.background.ancestrySubtype || '');
 }
 
 // Shared by Save and Generate prompt: fills ids, derives text fields, then validates the result.
 function checkedSnapshot() {
   const { draft } = store.getState();
   const { record, errors: deriveErrors } = deriveFields(newSnapshot(draft));
-  const errors = [...deriveErrors, ...validateRecord(record)];
+  const errors = [...deriveErrors, ...validateRecord(record), ...validatePersonality(record)];
   return { record, errors };
 }
 
@@ -219,6 +297,9 @@ function downloadExport() {
 async function importFile(file) {
   const parsed = parsePayload(await file.text());
   if (!parsed.ok) return setErrors(parsed.errors);
+  // Feature option checks run here too, so an import cannot store a choice the screens would not offer.
+  const problems = parsed.records.flatMap((r, i) => validatePersonality(r).map(e => `Character ${i + 1}: ${e}`));
+  if (problems.length) return setErrors([...problems, 'Nothing imported.']);
   try {
     const { added, skipped } = await storage.importSnapshots(parsed.records);
     setStatus(`Imported ${added} version(s). Skipped ${skipped} already present.`);

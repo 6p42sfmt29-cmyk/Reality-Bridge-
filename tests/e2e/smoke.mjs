@@ -34,7 +34,11 @@ try {
   await fill('#occupation', 'Thief');
   await page.select('#genre', 'Fantasy');
   await wait(100);
-  await fill('#tone', 'Comedic');
+  await page.select('#tone', 'Comedic');
+  await page.click('input[data-group="secondaryTones"][value="Gritty"]');
+  await page.click('input[data-group="motivation"][value="Love"]');
+  await page.select('#ancestry', 'Elf');
+  await page.select('#ancestrySub', 'Wood Elf');
   await fill('#traits', 'Scarred, Flamboyant');
   const preview = await page.$eval('#preview', el => el.textContent);
   ok('preview renders from store state', preview.includes('"name": "Bill"') && preview.includes('"Scarred"'));

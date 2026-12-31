@@ -30,7 +30,7 @@
 
 ### Tests and results (2026-12-31)
 - `npm test`: 40 of 40 pass (schema, state, actions, registry, transfer including progression round-trip, storage against an in-memory IndexedDB).
-- `npm run test:e2e` in Chrome for headless against the local server: 12 of 12 pass (page loads, refused incomplete save with reasons, live preview, save, list, second version, persistence after reload, load restores form, save after load links to parent, broken import refused with no writes, re-import skips duplicates, no page errors).
+- `npm run test:e2e` in Chrome 159.0.8154.112 headless against the local server: 12 of 12 pass (page loads, refused incomplete save with reasons, live preview, save, list, second version, persistence after reload, load restores form, save after load links to parent, broken import refused with no writes, re-import skips duplicates, no page errors).
 - Layout: no horizontal scrolling at 360px or 1280px width.
 - Baseline prompts captured from the previous build for three characters (`tests/fixtures/baseline/`). Not yet compared to new output, since prompt generation is not migrated.
 - Old file `reality_bridge_test.html` not changed; blob hash `48a9a75` confirmed.

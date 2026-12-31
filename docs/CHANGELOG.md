@@ -1,0 +1,20 @@
+# Changelog
+
+## Unreleased: infrastructure foundation (2026-12-31)
+
+### Added
+- New build entry point `index.html` with a minimal shell: draft fields, save, saved list with load and delete, export and import, read-only state preview.
+- Canonical record schema with defaults, normalization that preserves unknown keys, and validation (`src/core/schema.js`).
+- Authoritative state store with frozen state, named actions, subscriptions (`src/core/state.js`, `src/core/actions.js`).
+- Module registry with descriptor validation, ownership checks and dependency checks (`src/core/registry.js`).
+- Versioned IndexedDB storage service, database `reality_bridge` version 1 (`src/services/storage.js`).
+- All-or-nothing import and export (`src/services/transfer.js`).
+- Test suites: 40 unit tests (`npm test`), 12 browser checks (`npm run test:e2e`).
+- Baseline prompt output from the previous build, for comparison in a later stage (`tests/fixtures/baseline/`).
+- Documentation: README, ARCHITECTURE, DATA_SCHEMA, DEV_LOG, and the infrastructure specification and implementation brief.
+
+### Unchanged
+- `reality_bridge_test.html` (blob `48a9a75`). Kept for reference until feature migration is complete.
+
+### Not included
+- Prompt generation, progression, world and personality screens, Stratus adapter, legacy record migration (no saved characters to preserve).

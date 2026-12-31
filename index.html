@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reality Bridge</title>
+  <link rel="stylesheet" href="src/styles/tokens.css">
+  <link rel="stylesheet" href="src/styles/base.css">
+</head>
+<body>
+  <header>
+    <h1>Reality Bridge</h1>
+    <p class="muted">Foundation build. Character fields only; feature screens arrive in later stages.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="draft-heading">
+      <h2 id="draft-heading">Draft</h2>
+      <div class="field"><label for="name">Name</label><input id="name" type="text" autocomplete="off"></div>
+      <div class="field"><label for="gender">Gender identity</label><input id="gender" type="text" autocomplete="off"></div>
+      <div class="field"><label for="occupation">Occupation</label><input id="occupation" type="text" autocomplete="off"></div>
+      <div class="field"><label for="genre">Genre</label><input id="genre" type="text" autocomplete="off"></div>
+      <div class="field"><label for="tone">Primary tone</label><input id="tone" type="text" autocomplete="off"></div>
+      <div class="field"><label for="traits">Distinguishing traits (comma-separated)</label><input id="traits" type="text" autocomplete="off"></div>
+      <div class="actions">
+        <button type="button" id="new">New draft</button>
+        <button type="button" id="save" class="primary">Save version</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite" data-state="ok"></p>
+    </section>
+
+    <section aria-labelledby="saved-heading">
+      <h2 id="saved-heading">Saved characters</h2>
+      <ul id="saved-list" class="saved"></ul>
+      <div class="actions">
+        <button type="button" id="export">Export</button>
+        <button type="button" id="import">Import</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
+      </div>
+    </section>
+
+    <section aria-labelledby="state-heading">
+      <h2 id="state-heading">Live state (read-only)</h2>
+      <pre id="preview" aria-label="Current draft definition"></pre>
+    </section>
+  </main>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

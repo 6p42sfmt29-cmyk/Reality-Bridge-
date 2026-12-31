@@ -33,3 +33,20 @@
 
 ### Unchanged
 - `reality_bridge_test.html` (blob `48a9a75`).
+
+## World, appearance and the shell's prompt (2026-12-31)
+
+### Added
+- `src/features/world/world.js`: genre spectrums, world anchors, anchor lookup. Moved verbatim.
+- `src/features/appearance/appearance.js`: colour and style lists, label bands, and `describeAppearance` (same wording as before).
+- `src/features/derive.js`: derives the anchor and appearance text before save and before prompt generation.
+- Shell: genre and variation pickers, eye colour, hair colour, hair style, skin and build sliders, a Generate prompt button and a prompt panel.
+- Appearance selection action with range checks.
+
+### Changed
+- New drafts start with the appearance defaults that the old form used (skin 50, build 50, first option for the others).
+- Save and prompt generation both validate the derived record.
+
+### Verified
+- Anchor and appearance text reproduce the single-file build for all 63 captured characters.
+- A browser run with identical inputs in the old and new builds produces identical prompts (4,232 characters).

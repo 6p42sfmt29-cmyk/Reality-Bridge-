@@ -32,11 +32,17 @@ try {
   await fill('#name', 'Bill');
   await fill('#gender', 'Male');
   await fill('#occupation', 'Thief');
-  await fill('#genre', 'Fantasy');
+  await page.select('#genre', 'Fantasy');
+  await wait(100);
   await fill('#tone', 'Comedic');
   await fill('#traits', 'Scarred, Flamboyant');
   const preview = await page.$eval('#preview', el => el.textContent);
   ok('preview renders from store state', preview.includes('"name": "Bill"') && preview.includes('"Scarred"'));
+
+  await page.click('#prompt');
+  await wait(200);
+  const prompt = await page.$eval('#prompt-output', el => el.textContent);
+  ok('prompt is generated from the form', /Fantasy/.test(prompt) && /Scarred/.test(prompt) && /Comedic/.test(prompt) && !/undefined|NaN|null/.test(prompt), `length=${prompt.length}`);
 
   await page.click('#save');
   await wait(300);

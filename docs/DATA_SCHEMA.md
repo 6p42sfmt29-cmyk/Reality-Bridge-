@@ -44,6 +44,13 @@ Schema version 1. Defined in `src/core/schema.js`.
 }
 ```
 
+## Derived fields
+
+- `world.anchor` is `getWorldAnchor(genre, genreVariation)`.
+- `appearance.description` is built from `appearance.selections` and `traits`.
+- Both are computed when a snapshot is saved or a prompt is generated, and are stored so that the prompt reads plain data.
+- A new draft starts with the selection defaults: skin 50, build 50, eye colour 0, hair colour 0, hair style 0.
+
 ## Creation rules (validated on save and import)
 
 - `name`, `gender`, `occupation`, `genre`, `primaryTone` are required.

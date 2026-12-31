@@ -7,6 +7,7 @@ export const ACTION = {
   DRAFT_RESET: 'draft/reset',
   IDENTITY_UPDATED: 'character/identity-updated',
   SECTION_UPDATED: 'character/section-updated',
+  APPEARANCE_SELECTED: 'character/appearance-selected',
   DRAFT_LOADED: 'draft/loaded',
 };
 
@@ -75,6 +76,27 @@ export function sessionReducer(state, action) {
       return {
         ok: true,
         state: { ...state, draft: { ...state.draft, definition: { ...state.draft.definition, [section]: { ...current, ...cleaned } } } },
+      };
+    }
+
+    case ACTION.APPEARANCE_SELECTED: {
+      const payload = action.payload;
+      if (!payload || typeof payload !== 'object') {
+        return { ok: false, errors: ['Appearance selection needs a payload object.'] };
+      }
+      const allowed = { skinShade: [0, 100], physique: [0, 100], eyeColorIndex: [0, 999], hairColorIndex: [0, 999], hairStyleIndex: [0, 999] };
+      const unknown = Object.keys(payload).filter(k => !(k in allowed));
+      if (unknown.length) return { ok: false, errors: [`Unknown appearance field(s): ${unknown.join(', ')}.`] };
+      for (const [key, value] of Object.entries(payload)) {
+        const [lo, hi] = allowed[key];
+        if (!Number.isInteger(value) || value < lo || value > hi) {
+          return { ok: false, errors: [`${key} must be a whole number from ${lo} to ${hi}.`] };
+        }
+      }
+      const current = state.draft.definition.appearance;
+      return {
+        ok: true,
+        state: { ...state, draft: { ...state.draft, definition: { ...state.draft.definition, appearance: { ...current, selections: { ...current.selections, ...payload } } } } },
       };
     }
 

@@ -48,7 +48,8 @@ export function createDraft() {
     definition: {
       identity: { name: '', gender: '', occupation: '' },
       background: { text: '', ancestry: '', ancestrySubtype: '' },
-      appearance: { description: '', traits: [], selections: {} },
+      // Selection defaults match the first option in each list and the midpoint sliders.
+      appearance: { description: '', traits: [], selections: { skinShade: 50, physique: 50, eyeColorIndex: 0, hairColorIndex: 0, hairStyleIndex: 0 } },
       personality: { primaryTone: '', secondaryTones: [], motivation: [], flaw: [] },
       world: { genre: '', genreVariation: '', name: '', lore: '', anchor: '' },
       narrative: {},

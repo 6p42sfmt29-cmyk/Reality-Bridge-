@@ -17,7 +17,10 @@ index.html
        │    └─ transfer.js      export and all-or-nothing import of a JSON file
        ├─ src/features/         feature logic (pure; no DOM, no storage)
        │    ├─ progression/     progression rules and text; descriptor.js declares the module
-       │    └─ prompt/          prompt generation: buildPromptFromRecord(record) and the view adapter
+       │    ├─ prompt/          prompt generation: buildPromptFromRecord(record) and the view adapter
+       │    ├─ world/           genre spectrums, world anchors and the anchor lookup
+       │    ├─ appearance/      option lists, label bands and the appearance sentence
+       │    └─ derive.js        derived fields (anchor, appearance text) computed before save
        └─ src/styles/           design tokens and base layout
 ```
 
@@ -56,7 +59,7 @@ Dependency rules, as implemented:
 - `register(descriptor)` validates the descriptor and rejects duplicate ids and overlapping `ownedPaths`.
 - `checkDependencies(id)` reports missing dependencies.
 - Registration does not run module code. Lifecycle hooks (`validate`, `initialize`, `contributeToPrompt`) are optional and are not called yet, since no module is enabled.
-- No feature modules are registered in this build.
+- The progression descriptor is registered at startup (`src/app.js`). It declares the progression data path and contributes prompt text. Nothing calls its hooks beyond the prompt builder yet.
 
 ## Prompt generation
 
@@ -64,10 +67,14 @@ Dependency rules, as implemented:
 - `toPromptView(record)` maps the canonical fields to the flat names the generator uses. The generator text itself is unchanged from the single-file build.
 - Verified against 63 captured prompts from the single-file build (3 characters plus all 60 stat block × EXP curve × surfacing combinations). Output is identical.
 
+## Shell and derived fields
+
+- On save and on Generate prompt, the same path runs: snapshot ids → `deriveFields` (anchor and appearance text) → validation → save or prompt.
+- Generated prompts are checked the same way as saves, so the prompt cannot show text from an incomplete record.
+
 ## Not yet in place
 
-- World anchors and genre spectrums (static configuration and the anchor lookup). Needed before the new shell can produce a prompt.
-- Appearance description builder (currently built from form controls in the single-file build).
-- Progression, world and personality screens.
+- Personality screen (secondary tones, motivations, flaws, ancestry) and the full progression screen. The shell has a plain tone field only.
+- The old file's picker engine and dashboard.
 - Stratus adapter.
 - Full shell design (navigation, component library).

@@ -81,3 +81,26 @@
 - Fixture prompts are the old build's output. If the old prompt had a flaw, the new one repeats it. Wording and logic are the spec, so this is intentional for now.
 - Two constants share a name in different modules: `EXP_CURVES` is a list in `schema.js` and an object of curves in `progression.js`. Rename one in the next cleanup.
 - The fixtures were built with a one-off conversion from the old object shape (`tests/fixtures/baseline`). That conversion is not in the repo; the canonical records it produced are.
+
+## 2026-12-31: world, appearance and prompt from the new shell
+
+### Approach
+- Dependency closure for the world and appearance helpers: 12 declarations, no DOM access. Moved verbatim into two modules.
+- One new function: \`describeAppearance(selections, traits)\`, written to match the old sentence exactly. Checked against all 63 saved sentences.
+- \`deriveFields\` runs before save and before prompt generation. It sets the anchor and appearance text from the choices. It reports incomplete appearance instead of writing a broken sentence.
+
+### Verification
+- \`npm test\`: 303 of 303 pass. Includes anchor and sentence reproduction for all 63 captured characters, appearance action range checks, derive checks.
+- \`npm run test:e2e\`: 13 of 13 pass against the new shell, including prompt generation from the form.
+- Parity: the old single-file build and the new shell, given identical inputs (name, male, thief, fantasy, first variation, first tone, first trait, default appearance), produce identical prompts (4,232 characters, no difference).
+- The original file is unchanged (blob \`48a9a75\`).
+
+### Decisions
+- Genre variation is stored as its name. Unknown variations fall back to the default anchor, as before. Strict variation checking is not added to validation, to keep the old behaviour; it can be added as a world-module validator later.
+- The shell uses native selects for genre and appearance options. This is a placeholder shell, not the designed UI.
+- Two dev-only dependencies from earlier stages remain (\`fake-indexeddb\`, \`puppeteer-core\`).
+
+### Known gaps
+- Personality (secondary tones, motivations, flaws, ancestry) and the full progression screen are not in the new shell.
+- Picker engine and dashboard remain only in the old file.
+- The shell's tone field is free text; the old build offered fixed options. Fixed options belong with the personality screen.

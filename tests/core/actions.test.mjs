@@ -51,3 +51,21 @@ test('reset returns to an empty draft', () => {
   store.dispatch({ type: ACTION.DRAFT_RESET });
   assert.equal(store.getState().draft.definition.identity.name, '');
 });
+
+test('appearance selections accept whole numbers in range and merge with earlier choices', () => {
+  const store = fresh();
+  store.dispatch({ type: ACTION.APPEARANCE_SELECTED, payload: { skinShade: 40, physique: 60 } });
+  store.dispatch({ type: ACTION.APPEARANCE_SELECTED, payload: { eyeColorIndex: 3 } });
+  const sel = store.getState().draft.definition.appearance.selections;
+  assert.equal(sel.skinShade, 40);
+  assert.equal(sel.physique, 60);
+  assert.equal(sel.eyeColorIndex, 3);
+  assert.equal(sel.hairStyleIndex, 0, 'untouched defaults are kept');
+});
+
+test('appearance selections reject out-of-range, fractional and unknown values', () => {
+  const store = fresh();
+  assert.match(store.dispatch({ type: ACTION.APPEARANCE_SELECTED, payload: { skinShade: 101 } }).errors[0], /skinShade must be a whole number from 0 to 100/);
+  assert.match(store.dispatch({ type: ACTION.APPEARANCE_SELECTED, payload: { eyeColorIndex: 1.5 } }).errors[0], /must be a whole number/);
+  assert.match(store.dispatch({ type: ACTION.APPEARANCE_SELECTED, payload: { hairColour: 1 } }).errors[0], /Unknown appearance field/);
+});

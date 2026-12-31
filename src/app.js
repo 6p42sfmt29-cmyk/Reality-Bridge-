@@ -8,6 +8,7 @@ import { createRegistry } from './core/registry.js';
 import { createStorage } from './services/storage.js';
 import { exportPayload, parsePayload } from './services/transfer.js';
 import { deriveFields } from './features/derive.js';
+import { buildDashboard } from './features/dashboard/dashboard.js';
 import { buildPromptFromRecord } from './features/prompt/prompt.js';
 import { progressionDescriptor } from './features/progression/descriptor.js';
 import { GENRE_SPECTRUMS } from './features/world/world.js';
@@ -31,6 +32,7 @@ const $ = (id) => document.getElementById(id);
 const statusEl = $('status');
 const listEl = $('saved-list');
 const previewEl = $('preview');
+const dashboardEl = $('dashboard');
 const promptEl = $('prompt-output');
 
 // Checkbox groups: list name -> option list, and the record path each list is stored under.
@@ -331,6 +333,33 @@ function refreshProgressionControls() {
   syncCheckboxes(draft);
 }
 
+// The summary card, rendered from store state only. Built with DOM text nodes, so typed values are never parsed as markup.
+function renderDashboard(state) {
+  const model = buildDashboard(state.draft);
+  const head = document.createElement('div');
+  head.className = 'dash-head';
+  const title = document.createElement('strong');
+  title.textContent = model.title;
+  const sub = document.createElement('span');
+  sub.textContent = model.sub;
+  head.append(title, sub);
+
+  const grid = document.createElement('dl');
+  grid.className = 'dash-grid';
+  for (const row of model.rows) {
+    const cell = document.createElement('div');
+    if (row.wide) cell.className = 'wide';
+    const dt = document.createElement('dt');
+    dt.textContent = row.k;
+    const dd = document.createElement('dd');
+    dd.textContent = row.v || '—';
+    if (!row.v) dd.className = 'empty';
+    cell.append(dt, dd);
+    grid.append(cell);
+  }
+  dashboardEl.replaceChildren(head, grid);
+}
+
 // Shared by Save and Generate prompt: fills ids, derives text fields, then validates the result.
 function checkedSnapshot() {
   const { draft } = store.getState();
@@ -482,8 +511,9 @@ async function start() {
   } catch (err) {
     setStatus(err.message, false);
   }
-  store.subscribe((state) => renderPreview(state));
+  store.subscribe((state) => { renderPreview(state); renderDashboard(state); });
   renderPreview(store.getState());
+  renderDashboard(store.getState());
   writeInputsFromState(store.getState().draft);
   bindInputs();
   bindActions();

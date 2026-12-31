@@ -1,0 +1,21 @@
+/* Character dashboard: a summary card pinned to the top of the page. */
+/* Pinned only on wide screens. On a phone a pinned card of this height would cover the form. */
+@media (min-width: 1024px) {
+  .char-dashboard { position: sticky; top: 0; z-index: 5; }
+}
+.char-dashboard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: var(--space);
+}
+.dash-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.dash-head strong { font-size: 1.05em; font-weight: 600; }
+.dash-head span { font-size: 0.85em; color: var(--muted); }
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 0; }
+.dash-grid > div { min-width: 0; }
+.dash-grid .wide { grid-column: 1 / -1; }
+.dash-grid dt { font-size: 0.7em; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.dash-grid dd { margin: 0; font-size: 0.9em; color: var(--text); overflow-wrap: anywhere; }
+.dash-grid dd.empty { color: var(--muted); }

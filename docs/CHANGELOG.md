@@ -77,3 +77,18 @@
 ### Not carried over
 - Legacy `normalizeProgression` and its saved-record handling. No saved characters exist.
 - The legacy picker widgets. Native selects and checkboxes replace them, with the same options and hints.
+
+## Dashboard (2026-12-31)
+
+### Added
+- `src/features/dashboard/dashboard.js`: `buildDashboard(draft)` returns the card's title, subtitle and rows; `dashboardAppearance` and `ancestryText` are exported for tests. Row order and wording follow the legacy card.
+- Shell: a summary card at the top of the page, rendered from store state on every change. Built with text nodes, so typed values never become markup.
+- `src/styles/dashboard.css`: card styles on the new tokens. The card is pinned to the top only from 1024px wide; below that it scrolls with the page.
+- `tests/features/dashboard.test.mjs` and `tests/e2e/dashboard.mjs` (8 browser checks; `npm run test:e2e` runs it).
+
+### Decisions
+- The card sorts traits alphabetically, as the legacy card did. The prompt keeps entry order.
+- The card is pinned only on wide screens. On a phone a pinned card of this height would cover the form, and the browser checks clicked behind it.
+
+### Known gap
+- A custom ancestry left empty shows a dash on the card. The legacy card showed "Custom", because it read the picker state. The draft stores only the ancestry text, so the new card cannot tell the two apart.

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: foundation implemented (2026-12-31). Prompt generation and progression logic are migrated as pure modules. The progression screen is in the shell. The dashboard and the picker engine are not yet migrated.
+Status: foundation implemented (2026-12-31). Prompt generation and progression logic are migrated as pure modules. The progression screen and the summary card are in the shell. The legacy picker engine is not migrated: the shell uses native selects and checkboxes instead.
 
 ## Layers
 

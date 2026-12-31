@@ -142,3 +142,13 @@
 ### Known gaps
 - Mobile browsers are not tested.
 - The dashboard and the old picker engine remain only in the old file.
+
+## Dashboard (2026-12-31)
+
+### Verification
+- `npm test`: 330 of 330 pass.
+- `npm run test:e2e`: smoke 13 of 13, progression 27 of 27, dashboard 8 of 8.
+- Legacy parity (scratch harness, not in the repo): the same three characters (full, empty, custom ancestry) set on the legacy page; its summary card text compared with the new model's rows. All three match, including placeholders and the sorted traits.
+
+### Issue found and fixed
+- The first full run failed the smoke test's early checks. The card was pinned to the top at all widths and covered the Save button where the browser clicked. Pinning moved behind a 1024px query; all suites then passed.

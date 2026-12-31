@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reality Bridge</title>
+  <link rel="stylesheet" href="src/styles/tokens.css">
+  <link rel="stylesheet" href="src/styles/base.css">
+  <link rel="stylesheet" href="src/styles/dashboard.css">
+</head>
+<body>
+  <header>
+    <h1>Reality Bridge</h1>
+    <p class="muted">Foundation build. Character and prompt fields only; progression and personality screens arrive in later stages.</p>
+  </header>
+
+  <main>
+    <div id="dashboard" class="char-dashboard" aria-live="polite"></div>
+    <section aria-labelledby="draft-heading">
+      <h2 id="draft-heading">Character</h2>
+      <div class="field"><label for="name">Name</label><input id="name" type="text" autocomplete="off"></div>
+      <div class="field"><label for="gender">Gender identity</label><input id="gender" type="text" autocomplete="off"></div>
+      <div class="field"><label for="occupation">Occupation</label><input id="occupation" type="text" autocomplete="off"></div>
+
+      <div class="field"><label for="genre">Genre</label><select id="genre"></select></div>
+      <div class="field"><label for="genreVariation">Genre variation</label><select id="genreVariation"></select></div>
+      <div class="field"><label for="tone">Primary tone</label><select id="tone"></select></div>
+      <fieldset class="field"><legend>Secondary tones</legend><div id="secondary-tones" class="checks"></div></fieldset>
+
+      <h3>Background</h3>
+      <div class="field"><label for="ancestry">Ancestry</label><select id="ancestry"></select></div>
+      <div class="field" id="ancestry-custom-group" hidden><label for="ancestryCustom">Custom ancestry</label><input id="ancestryCustom" type="text" autocomplete="off"></div>
+      <div class="field" id="ancestry-sub-group" hidden><label for="ancestrySub">Subtype</label><select id="ancestrySub"></select></div>
+
+      <h3>Motivation and flaw</h3>
+      <fieldset class="field"><legend>Motivations</legend><div id="motivations" class="checks"></div></fieldset>
+      <fieldset class="field"><legend>Flaws</legend><div id="flaws" class="checks"></div></fieldset>
+
+      <h3>Appearance</h3>
+      <div class="field"><label for="eyeColorIndex">Eye colour</label><select id="eyeColorIndex"></select></div>
+      <div class="field"><label for="hairColorIndex">Hair colour</label><select id="hairColorIndex"></select></div>
+      <div class="field"><label for="hairStyleIndex">Hair style</label><select id="hairStyleIndex"></select></div>
+      <div class="field"><label for="skinShade">Skin shade (0 fair to 100 deep)</label><input id="skinShade" type="range" min="0" max="100" value="50"></div>
+      <div class="field"><label for="physique">Build (0 lean to 100 muscular)</label><input id="physique" type="range" min="0" max="100" value="50"></div>
+      <div class="field"><label for="traits">Distinguishing traits (comma-separated)</label><input id="traits" type="text" autocomplete="off"></div>
+
+      <div class="actions">
+        <button type="button" id="new">New draft</button>
+        <button type="button" id="prompt">Generate prompt</button>
+        <button type="button" id="save" class="primary">Save version</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite" data-state="ok"></p>
+    </section>
+
+    <section aria-labelledby="progression-heading">
+      <h2 id="progression-heading">System and progression</h2>
+      <p class="settings-note">Tracking always runs in the background. Surfacing decides what the player sees.</p>
+
+      <div class="field"><label for="surfacing">Surfacing</label><select id="surfacing"></select><p id="surfacingHint" class="settings-note"></p></div>
+      <div class="field" id="surfacingCustomGroup" hidden><label for="surfacingCustom">Define custom system behaviour</label><textarea id="surfacingCustom" rows="3" placeholder="e.g., Tech implants are hidden from view; only alert on critical malfunction."></textarea></div>
+
+      <fieldset class="field"><legend>Tracked components</legend><div id="components" class="checks"></div></fieldset>
+
+      <div class="prog-field field" data-comp="Stats" hidden>
+        <label for="statBlock">Stat block</label><select id="statBlock"></select>
+        <label for="progStats">Stats</label><textarea id="progStats" rows="2" placeholder="e.g., Strength 10, Dexterity 12, Wits 8, Presence 9"></textarea>
+        <div><button type="button" id="deriveStatsBtn" class="chip-add">Recalculate HP, Stamina and MP from Stats</button></div>
+      </div>
+      <div class="prog-field field" data-comp="HP" hidden>
+        <span class="label">HP (base at level 1 / gain per level)</span>
+        <div class="pair"><input type="number" id="progHpMax" aria-label="HP base" placeholder="Base"><input type="number" id="progHpGain" aria-label="HP gain per level" placeholder="Gain per level"></div>
+      </div>
+      <div class="prog-field field" data-comp="MP" hidden>
+        <span class="label">MP (base at level 1 / gain per level)</span>
+        <div class="pair"><input type="number" id="progMpMax" aria-label="MP base" placeholder="Base"><input type="number" id="progMpGain" aria-label="MP gain per level" placeholder="Gain per level"></div>
+      </div>
+      <div class="prog-field field" data-comp="Stamina" hidden>
+        <span class="label">Stamina (base at level 1 / gain per level)</span>
+        <div class="pair"><input type="number" id="progStaminaMax" aria-label="Stamina base" placeholder="Base"><input type="number" id="progStaminaGain" aria-label="Stamina gain per level" placeholder="Gain per level"></div>
+      </div>
+      <div class="prog-field field" data-comp="EXP" hidden>
+        <label for="progExpRule">EXP (earned by)</label><input id="progExpRule" type="text" autocomplete="off" placeholder="e.g., completed scenes, overcoming obstacles">
+        <label for="expCurve">Level curve (EXP needed per level)</label><select id="expCurve"></select><p id="expHint" class="settings-note"></p>
+        <div id="customCurveGroup" hidden><label for="progCustomCurve">Custom curve (total EXP per level, from level 2)</label><input id="progCustomCurve" type="text" autocomplete="off" placeholder="e.g., 300, 900, 2700, 6500"><p class="settings-note">Levels past the list stay at its last value. Starting EXP follows the starting level.</p></div>
+      </div>
+      <div class="prog-field field" data-comp="Level" hidden>
+        <label for="startLevel">Level (start)</label><select id="startLevel"></select>
+      </div>
+      <div class="prog-field field" data-comp="Inventory" hidden>
+        <label for="progInventory">Inventory (starting items / carrying limit)</label>
+        <div class="pair"><textarea id="progInventory" rows="2" placeholder="e.g., Dagger, lockpicks, rope, 40 crowns"></textarea><input id="progInventoryLimit" type="text" autocomplete="off" aria-label="Carrying limit" placeholder="e.g., 10 items, or none"></div>
+      </div>
+      <div class="prog-field field" data-comp="Class Capabilities" hidden>
+        <label for="progCapabilities">Class capabilities</label>
+        <textarea id="progCapabilities" rows="2" placeholder="e.g., Enables: picking locks and disarming traps. Moving unseen."></textarea>
+        <p class="settings-note">What the class enables. Skills are not set here; they are gained during play.</p>
+        <div><button type="button" id="suggestBaselineBtn" class="chip-add">Suggest capabilities for current occupation</button></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="prompt-heading">
+      <h2 id="prompt-heading">Prompt</h2>
+      <p class="muted">Generated from the same checked record that save writes. Tracking is off in this build, so the progression part says so.</p>
+      <pre id="prompt-output" aria-label="Generated prompt"></pre>
+    </section>
+
+    <section aria-labelledby="saved-heading">
+      <h2 id="saved-heading">Saved characters</h2>
+      <ul id="saved-list" class="saved"></ul>
+      <div class="actions">
+        <button type="button" id="export">Export</button>
+        <button type="button" id="import">Import</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
+      </div>
+    </section>
+
+    <section aria-labelledby="state-heading">
+      <h2 id="state-heading">Live state (read-only)</h2>
+      <pre id="preview" aria-label="Current draft definition"></pre>
+    </section>
+  </main>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

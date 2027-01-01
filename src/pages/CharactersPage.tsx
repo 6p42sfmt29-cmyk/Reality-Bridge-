@@ -16,8 +16,8 @@ export function CharactersPage({ onNavigate }: CharactersPageProps) {
       <div className="eyebrow">A BLANK CANVAS</div>
       <h2>Your character library is waiting.</h2>
       <p>
-        This is where your creations will live. The character builder is coming
-        together here, one thoughtful piece at a time.
+        Character creation is not available yet. This area will hold your
+        characters once that workflow is implemented.
       </p>
       <button
         className="secondary-button"

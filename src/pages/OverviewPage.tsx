@@ -28,7 +28,7 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
             className="hero-button"
             onClick={() => onNavigate('characters')}
           >
-            Explore characters <ArrowUpRight size={16} />
+            View character area <ArrowUpRight size={16} />
           </button>
         </div>
         <div className="hero-art" aria-hidden="true">
@@ -63,9 +63,9 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
             <ArrowUpRight size={17} className="feature-arrow" />
           </div>
           <h3>Characters</h3>
-          <p>Build personalities, appearances, and identities that feel alive.</p>
+          <p>Character creation is planned for this space.</p>
           <span className="feature-foot">
-            Explore character creation <span>→</span>
+            View character area <span>→</span>
           </span>
         </button>
         <button
@@ -77,8 +77,8 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
             <ArrowUpRight size={17} className="feature-arrow" />
           </div>
           <h3>Adventures</h3>
-          <p>Create settings, establish the atmosphere, and define the possibilities.</p>
-          <span className="feature-foot">Shape a world <span>→</span></span>
+          <p>Adventure and world building are planned for this space.</p>
+          <span className="feature-foot">View adventure area <span>→</span></span>
         </button>
         <button
           className="feature-card"
@@ -89,8 +89,8 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
             <ArrowUpRight size={17} className="feature-arrow" />
           </div>
           <h3>RP Sessions</h3>
-          <p>Bring characters and worlds together in stories that can continue.</p>
-          <span className="feature-foot">Visit your stories <span>→</span></span>
+          <p>Roleplay sessions are planned for this space.</p>
+          <span className="feature-foot">View session area <span>→</span></span>
         </button>
       </div>
     </>

@@ -16,8 +16,8 @@ export function AdventuresPage({ onNavigate }: AdventuresPageProps) {
       <div className="eyebrow">A BLANK CANVAS</div>
       <h2>Your next world starts here.</h2>
       <p>
-        Your settings and adventures will have a home here, ready to be
-        connected to the characters you create.
+        Adventure and world creation are not available yet. This area will
+        provide a home for those experiences when they are implemented.
       </p>
       <button
         className="secondary-button"

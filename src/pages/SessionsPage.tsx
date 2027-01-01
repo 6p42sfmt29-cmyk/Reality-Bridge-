@@ -16,8 +16,8 @@ export function SessionsPage({ onNavigate }: SessionsPageProps) {
       <div className="eyebrow">A BLANK CANVAS</div>
       <h2>Your next story is waiting.</h2>
       <p>
-        Sessions will bring your characters and adventures together, with
-        continuity designed into the experience.
+        Roleplay sessions are not available yet. This area will bring characters
+        and adventures together when that workflow is implemented.
       </p>
       <button
         className="secondary-button"

@@ -2,9 +2,8 @@
 
 A browser-based character creation and persistent roleplay environment.
 
-## Stage 1: Application foundation
-
-This stage establishes the visual shell and navigation only. Character data, visual composition, progression, adventure configuration, and persistent sessions will be added in later stages.
+The current release establishes the visual shell and navigation. Character,
+adventure, and session workflows are planned but not implemented yet.
 
 ## Stack
 
@@ -41,15 +40,6 @@ Connect the GitHub repository to Cloudflare Pages with:
 - Build output directory: `dist`
 - Production branch: `main`
 
-## Stage 1 acceptance checklist
-
-- [ ] `npm install` completes successfully.
-- [ ] `npm run build` completes without TypeScript errors.
-- [ ] Overview, Characters, Adventures, and RP Sessions navigation works.
-- [ ] Mobile navigation opens and closes.
-- [ ] Layout works at desktop and mobile widths.
-- [ ] Empty states clearly communicate that later-stage functionality is not implemented yet.
-
 ## Project principles
 
 - The application is built with React and TypeScript using Vite.
@@ -57,3 +47,14 @@ Connect the GitHub repository to Cloudflare Pages with:
 - UI components do not own domain rules.
 - Each implementation stage should leave the application buildable and usable.
 - The previous implementation and its tests are archived in `reference/legacy/` for inspiration only; they are not part of the active application or build.
+
+## Project documentation
+
+- [Product definition](docs/PRODUCT_DEFINITION.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [UI/UX specification](docs/UI_UX_SPEC.md)
+- [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
+- [Decisions](docs/DECISIONS.md)
+
+Historical implementation notes, schema, source, and tests are kept under
+`reference/legacy/`.

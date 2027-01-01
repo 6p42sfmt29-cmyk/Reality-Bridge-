@@ -38,5 +38,5 @@ implemented merely by appearing here.
 
 Every stage should build successfully, keep its implemented user journeys
 usable, and update the relevant product and architecture documentation.
-Historical files in `reference/legacy/` may inform product ideas but should not
-be copied as an architectural requirement.
+Historical materials retained separately by the project owner may inform
+product ideas but should not be copied as an architectural requirement.

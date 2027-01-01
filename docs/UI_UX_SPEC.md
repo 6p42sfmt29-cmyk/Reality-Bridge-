@@ -22,8 +22,8 @@ creative and welcoming without obscuring navigation or task status.
   sessions.
 - Characters, adventures, and sessions have distinct headings and honest empty
   states until their workflows are implemented.
-- Primary actions should lead to a meaningful destination and must not imply
-  that data was created or saved when those capabilities do not exist.
+- Only show actions that lead to implemented behavior. Do not imply that data
+  was created or saved when those capabilities do not exist.
 
 ## Accessibility and responsive behavior
 

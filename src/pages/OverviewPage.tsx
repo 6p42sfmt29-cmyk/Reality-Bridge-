@@ -28,7 +28,7 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
             className="hero-button"
             onClick={() => onNavigate('characters')}
           >
-            Begin creating <ArrowUpRight size={16} />
+            Explore characters <ArrowUpRight size={16} />
           </button>
         </div>
         <div className="hero-art" aria-hidden="true">

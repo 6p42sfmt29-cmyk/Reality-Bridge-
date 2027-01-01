@@ -29,5 +29,5 @@ not currently create or persist character, adventure, or session data.
 - Make primary tasks discoverable and provide clear empty states.
 - Prefer a cohesive, accessible experience across desktop and mobile.
 - Keep each delivery buildable while the product is developed in stages.
-- Treat `reference/legacy/` as inspiration and historical context, not as an
-  implementation contract.
+- Keep historical implementation material separate from the active repository;
+  it is not an implementation contract.

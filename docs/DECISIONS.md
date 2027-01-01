@@ -6,14 +6,14 @@ new requirements provide better information.
 ## React rebuild is the active application
 
 The application is being rebuilt with React, TypeScript, and Vite to support
-new content and a better user experience. The prior implementation is archived
-under `reference/legacy/` for reference only.
+new content and a better user experience. Historical implementation files are
+not included in this repository.
 
 ## Product concepts remain separate
 
 Characters, adventures/worlds, and roleplay sessions are separate product
 concepts. Their relationships will be designed intentionally as workflows are
-implemented rather than inherited from the legacy schema.
+implemented rather than inherited from an earlier schema.
 
 ## Stage 1 is a presentation foundation
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Menu, Plus } from 'lucide-react'
+import { Menu } from 'lucide-react'
 import { Sidebar } from './Sidebar'
 import {
   type SectionId,
@@ -62,10 +62,6 @@ export function AppShell({
             <span className="crumb-slash">/</span>
             <strong>{sectionLabels[activeSection]}</strong>
           </div>
-          <div className="topbar-right">
-            <span className="save-status"><span /> All changes saved</span>
-            <button className="top-avatar" aria-label="Account">Y</button>
-          </div>
         </header>
 
         <div className="page-content">
@@ -75,12 +71,6 @@ export function AppShell({
               <h1>{page.title}</h1>
               <p className="page-description">{page.description}</p>
             </div>
-            <button
-              className="primary-button"
-              onClick={() => onNavigate('characters')}
-            >
-              <Plus size={17} /> Create a character
-            </button>
           </section>
 
           {children}

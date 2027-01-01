@@ -46,7 +46,7 @@ Connect the GitHub repository to Cloudflare Pages with:
 - Character, adventure, and session data remain separate domain concepts.
 - UI components do not own domain rules.
 - Each implementation stage should leave the application buildable and usable.
-- The previous implementation and its tests are archived in `reference/legacy/` for inspiration only; they are not part of the active application or build.
+- Historical implementation files are intentionally excluded from this repository.
 
 ## Project documentation
 
@@ -56,5 +56,5 @@ Connect the GitHub repository to Cloudflare Pages with:
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
 - [Decisions](docs/DECISIONS.md)
 
-Historical implementation notes, schema, source, and tests are kept under
-`reference/legacy/`.
+Historical files may be retained separately by the project owner; they are not
+part of the active repository.

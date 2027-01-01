@@ -56,3 +56,4 @@ Connect the GitHub repository to Cloudflare Pages with:
 - Character, adventure, and session data remain separate domain concepts.
 - UI components do not own domain rules.
 - Each implementation stage should leave the application buildable and usable.
+- The previous implementation and its tests are archived in `reference/legacy/` for inspiration only; they are not part of the active application or build.

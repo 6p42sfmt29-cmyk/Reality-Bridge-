@@ -1,0 +1,2769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reality Bridge - Character Discovery</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ========== TOKENS ========== */
+        :root {
+            --bg-primary: #0c0c10;
+            --bg-secondary: #14141b;
+            --bg-tertiary: #1b1b24;
+            --bg-input: #1b1b24;
+            --bg-tab: #0c0c10;
+            --text-primary: #ededf2;
+            --text-secondary: #b4b4c0;
+            --text-muted: #8c8c99;
+            --accent-primary: #a9afff;
+            --accent-secondary: #a9afff;
+            --accent-fill: #5b63e6;
+            --border-color: #2f2f3b;
+            --border-dark: #1d1d25;
+            --accent-danger: #f07178;
+            --accent-success: #9ee8a8;
+        }
+
+        :root[data-theme="light"] {
+            --bg-primary: #f7f7f9;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #ffffff;
+            --bg-input: #f0f0f5;
+            --bg-tab: #ffffff;
+            --text-primary: #16161d;
+            --text-secondary: #4a4a56;
+            --text-muted: #6b6b78;
+            --accent-primary: #4f46e5;
+            --accent-secondary: #4f46e5;
+            --accent-fill: #4f46e5;
+            --border-color: #dcdce4;
+            --border-dark: #ececf1;
+            --accent-danger: #d4343c;
+            --accent-success: #1f8a3b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* ========== PHONE-SHAPED COLUMN ========== */
+        .container {
+            max-width: 430px;
+            min-height: 100vh;
+            min-height: 100dvh;
+            margin: 0 auto;
+            background: var(--bg-secondary);
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Tablet and desktop: show it as a centred phone-proportioned panel */
+        @media (min-width: 600px) {
+            body { padding: 32px 16px; }
+            .container {
+                min-height: 0;
+                height: min(880px, calc(100vh - 64px));
+                border: 1px solid var(--border-color);
+                border-radius: 32px;
+                overflow-y: auto;
+                scrollbar-width: none;
+            }
+            .container::-webkit-scrollbar { display: none; }
+        }
+
+        /* ========== HEADER ========== */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 20px 8px;
+        }
+
+        .header-content h1 {
+            font-size: 1.1em;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .header-content p {
+            display: none;
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.2s ease;
+        }
+
+        .theme-toggle:hover { border-color: var(--accent-primary); }
+
+        /* ========== CONTENT ========== */
+        .content {
+            flex: 1;
+            padding: 8px 20px 112px;
+        }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        /* ========== BOTTOM TAB BAR ========== */
+        .tabs {
+            position: sticky;
+            bottom: 0;
+            margin-top: auto;
+            display: flex;
+            background: var(--bg-tab);
+            border-top: 1px solid var(--border-color);
+            padding-bottom: env(safe-area-inset-bottom);
+            z-index: 10;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 14px 0 16px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.8em;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+            transition: color 0.2s ease;
+        }
+
+        .tab-button.active {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .tab-button:hover:not(.active) { color: var(--text-primary); }
+
+        /* ========== SECTIONS (flat, divided by hairlines) ========== */
+        .form-section {
+            padding: 28px 0;
+            border-bottom: 1px solid var(--border-dark);
+        }
+
+        .form-section:first-child { padding-top: 8px; }
+        .form-section:last-child { border-bottom: none; }
+
+        .form-section h2 {
+            font-size: 1.05em;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .form-section h3 {
+            font-size: 0.72em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin: 24px 0 12px;
+        }
+
+        .form-section h3:first-child { margin-top: 0; }
+
+        .input-group { margin-bottom: 20px; }
+        .input-group:last-child { margin-bottom: 0; }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.875em;
+            color: var(--text-secondary);
+        }
+
+        .input-group input[type="text"],
+        .input-group textarea,
+        .input-group select {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 16px; /* 16px stops iOS zooming on focus */
+            line-height: 1.4;
+            transition: border-color 0.2s ease;
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 96px;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        input[type="range"] { accent-color: var(--accent-primary); }
+
+        input[type="radio"], input[type="checkbox"] {
+            accent-color: var(--accent-primary);
+        }
+
+        /* ========== CHOICE BUTTONS ========== */
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 8px;
+        }
+
+        .grid-button {
+            padding: 12px 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9em;
+            text-align: center;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .grid-button:hover { border-color: var(--accent-primary); }
+
+        .grid-button.selected {
+            background: var(--accent-fill);
+            border-color: var(--accent-fill);
+            color: #fff;
+        }
+
+        /* Tone matrix */
+        .tone-matrix {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        .tone-section {
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .tone-section h4 {
+            font-size: 0.72em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .tone-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 8px;
+        }
+
+        .tone-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+
+        .tone-option:hover { border-color: var(--accent-primary); }
+
+        .tone-option input[type="radio"],
+        .tone-option input[type="checkbox"] {
+            cursor: pointer;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .tone-option label {
+            cursor: pointer;
+            margin: 0;
+            flex: 1;
+            font-weight: 500;
+            font-size: 0.875em;
+            line-height: 1.4;
+            color: var(--text-primary);
+        }
+
+        .tone-option input:checked ~ label { color: var(--accent-primary); font-weight: 600; }
+
+        /* ========== CARDS ========== */
+        .save-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            transition: border-color 0.2s ease;
+        }
+
+        .save-card:hover { border-color: var(--accent-primary); }
+
+        .save-card h3 {
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+
+        .save-card p {
+            font-size: 0.875em;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .save-card small {
+            color: var(--text-muted);
+            font-size: 0.78em;
+        }
+
+        #savedCharactersContainer {
+            grid-template-columns: 1fr !important;
+            gap: 12px !important;
+            margin-top: 8px !important;
+        }
+
+        /* ========== BUTTONS ========== */
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 16px;
+            background: var(--accent-fill);
+            border: 1px solid transparent;
+            border-radius: 14px;
+            color: #fff;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95em;
+            transition: opacity 0.2s ease;
+        }
+
+        .btn:hover { opacity: 0.9; }
+        .btn:active { opacity: 0.75; }
+
+        .btn.secondary {
+            background: transparent;
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn.danger {
+            background: transparent;
+            border-color: var(--accent-danger);
+            color: var(--accent-danger);
+        }
+
+        /* ========== PROMPT ========== */
+        .prompt-display {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px;
+            max-height: 60vh;
+            overflow-y: auto;
+            font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+            font-size: 0.78em;
+            color: var(--text-primary);
+            line-height: 1.65;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .prompt-display::before {
+            content: "Generated prompt";
+            display: block;
+            color: var(--text-muted);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 0.85em;
+        }
+
+        .copy-btn {
+            margin-top: 16px;
+            flex: none;
+            width: 100%;
+        }
+
+        /* ========== COLLAPSIBLE SECTIONS (one open at a time) ========== */
+        .section-toggle {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: none;
+            border: none;
+            padding: 4px 0;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1.05em;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .section-toggle .chev {
+            color: var(--text-muted);
+            font-size: 0.8em;
+            transition: transform 0.2s ease;
+        }
+
+        .form-section.collapsed .section-toggle { margin-bottom: 0; }
+        .form-section.collapsed .section-toggle .chev { transform: rotate(-90deg); }
+        .form-section.collapsed .section-body { display: none; }
+        .save-status { margin-top: 12px; font-size: 0.9em; min-height: 1.2em; }
+        .prog-field { margin-top: 16px; }
+        .prog-field label { display: block; margin-bottom: 8px; }
+        .prog-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+        /* ========== CHARACTER DASHBOARD (always visible, not collapsible) ========== */
+        .char-dashboard {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+        }
+        .dash-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+        .dash-head strong { font-size: 1.05em; font-weight: 600; }
+        .dash-head span { font-size: 0.85em; color: var(--text-secondary); }
+        .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+        .dash-grid > div { min-width: 0; }
+        .dash-grid .wide { grid-column: 1 / -1; }
+        .dash-grid dt { font-size: 0.7em; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+        .dash-grid dd { font-size: 0.9em; color: var(--text-primary); overflow-wrap: anywhere; }
+        .dash-grid dd.empty { color: var(--text-muted); }
+
+        /* ========== PICKERS & CHIPS ========== */
+        .picker-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .picker-row input[type="range"] { flex: 1; }
+
+        .picker-value {
+            font-size: 0.875em;
+            color: var(--text-secondary);
+            min-width: 110px;
+            text-align: right;
+        }
+
+        .picker-hint {
+            font-size: 0.8em;
+            color: var(--text-muted);
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+
+        .chip-add {
+            flex-shrink: 0;
+            padding: 10px 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 0.85em;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .chip-add:hover { border-color: var(--accent-primary); color: var(--accent-primary); }
+
+        .chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .chip-row:empty { margin-top: 0; }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--accent-primary);
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 0.85em;
+        }
+
+        .chip-remove {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0;
+            font-size: 0.95em;
+            line-height: 1;
+        }
+
+        .chip-remove:hover { color: var(--accent-danger); }
+
+        /* ========== NOTES ========== */
+        .settings-note {
+            color: var(--text-muted);
+            font-size: 0.85em;
+            line-height: 1.5;
+            margin: 0 0 20px;
+            padding-left: 12px;
+            border-left: 2px solid var(--border-color);
+        }
+
+        /* Keep the tone blocks and appearance preview aligned on narrow screens */
+        @media (max-width: 380px) {
+            .content { padding-left: 16px; padding-right: 16px; }
+            .tab-button { font-size: 0.75em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>⚔️ Reality Bridge</h1>
+                <p>Discover Authentic Character Voices Through Roleplay</p>
+            </div>
+            <button id="themeToggleBtn" class="theme-toggle" title="Toggle light/dark mode">
+                <span id="themeToggleIcon">🌙</span>
+            </button>
+        </div>
+
+        <div class="content">
+            <!-- CHARACTER TAB -->
+            <div class="tab-pane active" id="character-tab">
+                <div class="char-dashboard" id="charDashboard" aria-live="polite"></div>
+
+                <div class="form-section">
+                    <h2>Basic Info</h2>
+                    <div class="input-group">
+                        <label for="charName">Character Name</label>
+                        <input type="text" id="charName" placeholder="e.g., Bill Fontaine">
+                    </div>
+                    <div class="input-group">
+                        <label>Gender Identity</label>
+                        <div id="pick-gender"></div>
+                        <input type="text" id="customGender" placeholder="Define custom gender identity..." style="display: none; margin-top: 12px;">
+                    </div>
+                    <div class="input-group">
+                        <label>Ancestry / Origin (Optional)</label>
+                        <div id="pick-ancestry"></div>
+                        <div id="ancestrySubGroup" style="display: none; margin-top: 16px;">
+                            <label>Subtype (Optional)</label>
+                            <div id="pick-ancestrySub"></div>
+                        </div>
+                        <input type="text" id="customAncestry" placeholder="Define your character's ancestry..." style="display: none; margin-top: 12px;">
+                    </div>
+                    <div class="input-group">
+                        <label for="charBackground">Background (Optional)</label>
+                        <textarea id="charBackground" placeholder="Any character background details..."></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Occupation & Archetype</h2>
+                    <div class="settings-note">Select an archetype to see occupations within that role, or define a custom occupation.</div>
+
+                    <div class="input-group">
+                        <label>Choose Archetype</label>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 12px;">
+                            <button type="button" class="grid-button archetype-btn" data-archetype="Melee" style="border: 2px solid #444;">Melee</button>
+                            <button type="button" class="grid-button archetype-btn" data-archetype="Mage" style="border: 2px solid #444;">Mage</button>
+                            <button type="button" class="grid-button archetype-btn" data-archetype="Scout" style="border: 2px solid #444;">Scout</button>
+                            <button type="button" class="grid-button archetype-btn" data-archetype="Healer" style="border: 2px solid #444;">Healer</button>
+                            <button type="button" class="grid-button archetype-btn" data-archetype="Misc" style="border: 2px solid #444;">Misc</button>
+                        </div>
+                    </div>
+
+                    <div class="input-group" id="archetypeSliderGroup" style="display: none;">
+                        <label for="archetypeOccupationSlider">Select Occupation</label>
+                        <div class="picker-row">
+                            <input type="range" id="archetypeOccupationSlider" min="0" max="4" value="0" style="flex: 1;">
+                            <span id="archetypeOccupationValue" class="picker-value">Warrior</span>
+                            <button type="button" class="chip-add" id="selectOccupationBtn">Select</button>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="customOccupation">Or Type Custom Occupation</label>
+                        <input type="text" id="customOccupation" placeholder="e.g., Bounty Hunter, Scribe, Alchemist...">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Motivation & Flaw</h2>
+                    <div class="settings-note">Optional. Pick any that apply. People want several things, carry several flaws, and don't always sound the same.</div>
+                    <div class="tone-matrix">
+                        <div class="tone-section">
+                            <h4>Motivation</h4>
+                            <div id="pick-motivation"></div>
+                        </div>
+                        <div class="tone-section">
+                            <h4>Flaw</h4>
+                            <div id="pick-flaw"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Appearance</h2>
+
+                    <h3>Physical Characteristics</h3>
+
+                    <div class="input-group">
+                        <label for="eyeColorSlider">Eye Color</label>
+                        <div class="picker-row">
+                            <input type="range" id="eyeColorSlider" min="0" max="11" value="0" style="flex: 1;">
+                            <span id="eyeColorValue" class="picker-value">Pale Blue</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="hairColorSlider">Hair Color</label>
+                        <div class="picker-row">
+                            <input type="range" id="hairColorSlider" min="0" max="11" value="0" style="flex: 1;">
+                            <span id="hairColorValue" class="picker-value">Platinum Blonde</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="hairStyleSlider">Hair Style</label>
+                        <div class="picker-row">
+                            <input type="range" id="hairStyleSlider" min="0" max="11" value="0" style="flex: 1;">
+                            <span id="hairStyleValue" class="picker-value">Short Cropped</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="skinShadeSlider">Skin Shade</label>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span style="color: var(--text-secondary); font-size: 0.9em;">Fair</span>
+                            <input type="range" id="skinShadeSlider" min="0" max="100" value="50" style="flex: 1;">
+                            <span style="color: var(--text-secondary); font-size: 0.9em;">Deep</span>
+                        </div>
+                        <small id="skinShadeValue" style="color: var(--text-muted);">Medium</small>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="physiqueSlider">Physique</label>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span style="color: var(--text-secondary); font-size: 0.9em;">Lean</span>
+                            <input type="range" id="physiqueSlider" min="0" max="100" value="50" style="flex: 1;">
+                            <span style="color: var(--text-secondary); font-size: 0.9em;">Muscular</span>
+                        </div>
+                        <small id="physiqueValue" style="color: var(--text-muted);">Average</small>
+                    </div>
+
+                    <h3>Distinguishing Traits (Select Any)</h3>
+
+                    <div class="input-group">
+                        <label for="physicalTraitSlider">Physical Characteristics</label>
+                        <div class="picker-row">
+                            <input type="range" id="physicalTraitSlider" min="0" max="9" value="0" style="flex: 1;">
+                            <span id="physicalTraitValue" class="picker-value">Scarred</span>
+                            <button type="button" class="chip-add" id="addPhysicalBtn">+ Add</button>
+                        </div>
+                        <div id="physicalTraitsSelected" class="chip-row"></div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="behaviorTraitSlider">Bearing & Behavior</label>
+                        <div class="picker-row">
+                            <input type="range" id="behaviorTraitSlider" min="0" max="7" value="0" style="flex: 1;">
+                            <span id="behaviorTraitValue" class="picker-value">Graceful</span>
+                            <button type="button" class="chip-add" id="addBehaviorBtn">+ Add</button>
+                        </div>
+                        <div id="behaviorTraitsSelected" class="chip-row"></div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="personalityTraitSlider">Personality & Temperament</label>
+                        <div class="picker-row">
+                            <input type="range" id="personalityTraitSlider" min="0" max="7" value="0" style="flex: 1;">
+                            <span id="personalityTraitValue" class="picker-value">Mysterious</span>
+                            <button type="button" class="chip-add" id="addPersonalityBtn">+ Add</button>
+                        </div>
+                        <div id="personalityTraitsSelected" class="chip-row"></div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>System Handling & Progression</h2>
+                    <div class="settings-note">Controls how mechanics surface in the narrative, and what the character tracks.</div>
+
+                    <h3>Progression Builder</h3>
+                    <div class="settings-note">Tracking always runs in the background. Surfacing decides what the player sees: narrative only by default, or mechanics shown when a mode is chosen.</div>
+                    <div class="input-group">
+                        <label>Surfacing</label>
+                        <div class="settings-note" style="margin-top: 0;">Narrative only is the default. Pick a surfacing mode to show mechanics in the scene.</div>
+                    <div id="pick-systemHandling"></div>
+                    <div class="input-group" id="customSystemInputGroup" style="display: none; margin-top: 16px;">
+                        <label for="customSystemBehavior">Define Custom System Behavior</label>
+                        <textarea id="customSystemBehavior" placeholder="e.g., Tech implants are hidden from view; only alert on critical malfunction. OR: Magic costs stamina; fatigue surfaces when below 30%. OR: Resources tracked internally; only surfaces when character explicitly checks inventory."></textarea>
+                    </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Tracked Components</label>
+                    </div>
+                    <div id="pick-progression"></div>
+
+                    <div class="prog-field" data-comp="Stats" style="display: none;">
+                        <label>Stat Block</label>
+                        <div id="pick-statBlock"></div>
+                        <label for="progStats" style="margin-top: 16px;">Stats</label>
+                        <textarea id="progStats" rows="2" placeholder="e.g., Strength 10, Dexterity 12, Wits 8, Presence 9"></textarea>
+                        <button type="button" class="chip-add" id="deriveStatsBtn" style="margin-top: 12px;">Recalculate HP, Stamina and MP from Stats</button>
+                    </div>
+                    <div class="prog-field" data-comp="HP" style="display: none;">
+                        <label>HP (Base at Level 1 / Gain per Level)</label>
+                        <div class="prog-pair">
+                            <input type="number" id="progHpMax" placeholder="Base">
+                            <input type="number" id="progHpGain" placeholder="Gain per level">
+                        </div>
+                    </div>
+                    <div class="prog-field" data-comp="MP" style="display: none;">
+                        <label>MP (Base at Level 1 / Gain per Level)</label>
+                        <div class="prog-pair">
+                            <input type="number" id="progMpMax" placeholder="Base">
+                            <input type="number" id="progMpGain" placeholder="Gain per level">
+                        </div>
+                    </div>
+                    <div class="prog-field" data-comp="Stamina" style="display: none;">
+                        <label>Stamina (Base at Level 1 / Gain per Level)</label>
+                        <div class="prog-pair">
+                            <input type="number" id="progStaminaMax" placeholder="Base">
+                            <input type="number" id="progStaminaGain" placeholder="Gain per level">
+                        </div>
+                    </div>
+                    <div class="prog-field" data-comp="EXP" style="display: none;">
+                        <label for="progExpRule">EXP (Earned By)</label>
+                        <input type="text" id="progExpRule" placeholder="e.g., completed scenes, overcoming obstacles">
+                        <input type="hidden" id="progExpStart">
+                        <label style="margin-top: 16px;">Level Curve (EXP needed per level)</label>
+                        <div id="pick-expCurve"></div>
+                        <div class="input-group" id="customCurveGroup" style="display: none; margin-top: 12px;">
+                            <label for="progCustomCurve">Custom Curve (Total EXP per Level, From Level 2)</label>
+                            <input type="text" id="progCustomCurve" placeholder="e.g., 300, 900, 2700, 6500">
+                            <div class="settings-note">Levels past the list stay at its last value. Starting EXP follows the starting level.</div>
+                        </div>
+                    </div>
+                    <div class="prog-field" data-comp="Level" style="display: none;">
+                        <label>Level (Start)</label>
+                        <div id="pick-startLevel"></div>
+                    </div>
+                    <div class="prog-field" data-comp="Inventory" style="display: none;">
+                        <label for="progInventory">Inventory (Starting Items / Carrying Limit)</label>
+                        <div class="prog-pair">
+                            <textarea id="progInventory" rows="2" placeholder="e.g., Dagger, lockpicks, rope, 40 crowns"></textarea>
+                            <input type="text" id="progInventoryLimit" placeholder="e.g., 10 items, or none">
+                        </div>
+                    </div>
+                    <div class="prog-field" data-comp="Class Capabilities" style="display: none;">
+                        <label for="progCapabilities">Class Capabilities</label>
+                        <textarea id="progCapabilities" rows="2" placeholder="e.g., Enables: picking locks and disarming traps. Moving unseen."></textarea>
+                        <div class="settings-note">What the class enables. Skills are not set here; they are gained during play.</div>
+                        <button type="button" class="chip-add" id="suggestBaselineBtn">Suggest Capabilities for Current Occupation</button>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Genre Foundation</h2>
+                    <div class="settings-note">Select a genre and its variation to establish the world's baseline reality.</div>
+                    <div class="input-group">
+                        <label for="genreSelect">Genre</label>
+                        <div id="pick-genre"></div>
+                        <select id="genreSelect" style="display: none;">
+                            <option value="">-- Choose a Genre --</option>
+                            <option value="Fantasy">Fantasy</option>
+                            <option value="Sci-Fi">Sci-Fi</option>
+                            <option value="Noir">Noir</option>
+                            <option value="Horror">Horror</option>
+                            <option value="Contemporary">Contemporary</option>
+                            <option value="Western">Western</option>
+                            <option value="Steampunk">Steampunk</option>
+                            <option value="Post-Apocalyptic">Post-Apocalyptic</option>
+                            <option value="Urban Fantasy">Urban Fantasy</option>
+                        </select>
+                    </div>
+                    <div class="input-group" id="genreSpectrumGroup" style="display: none;">
+                        <label for="genreSpectrumSlider">Genre Variation</label>
+                        <div class="picker-row">
+                            <input type="range" id="genreSpectrumSlider" min="0" max="4" value="0" style="flex: 1;">
+                            <span id="genreSpectrumValue" class="picker-value">Low Fantasy</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group" id="genreAnchorDisplay" style="margin-top: 20px; padding: 16px; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 6px; font-style: italic; color: var(--text-secondary); line-height: 1.6;">
+                        <strong style="color: var(--text-primary);">World Anchor:</strong><br>
+                        <span id="genreAnchorText">Select a genre to see the world foundation...</span>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>World Customization (Optional)</h2>
+                    <div class="settings-note">Specify a custom world name and/or description. If left blank, the genre-anchored world applies.</div>
+                    <div class="input-group">
+                        <label for="worldName">World Name (Optional)</label>
+                        <input type="text" id="worldName" placeholder="e.g., Sylvenmere, New Chicago, The Wastelands...">
+                    </div>
+                    <div class="input-group">
+                        <label for="worldLore">World Lore & Atmosphere (Optional)</label>
+                        <textarea id="worldLore" placeholder="Brief description of your world — geography, history, atmosphere, key facts. This personalizes the setting within the genre's constraints."></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Tone Matrix</h2>
+                    <div class="settings-note">Select a PRIMARY emotional tone and any SECONDARY modifiers that enhance it, layering onto your genre foundation.</div>
+
+                    <div class="tone-matrix">
+                        <div class="tone-section">
+                            <h4>Primary Tone (Select One)</h4>
+                            <div id="pick-primaryTone"></div>
+                        </div>
+
+                        <div class="tone-section">
+                            <h4>Secondary Modifiers (Select Any)</h4>
+                            <div id="pick-secondaryModifiers"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Quick Actions</h2>
+                    <div class="button-group">
+                        <button class="btn" id="createCharBtn">Create Character</button>
+                        <button class="btn secondary" id="saveCharBtn" style="display: none;">Save Character</button>
+                        <button class="btn secondary" id="clearFormBtn">Clear</button>
+                    </div>
+                    <div class="input-group" id="saveNotesGroup" style="display: none; margin-top: 16px;">
+                        <label for="saveNotes">Evolution Notes (Optional)</label>
+                        <textarea id="saveNotes" rows="2" placeholder="What evolved or changed in this version..."></textarea>
+                    </div>
+                    <div id="saveStatus" class="save-status" role="status"></div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Generated Prompt</h2>
+                    <div id="promptOutput" class="prompt-display">Select a character and click "Create Character" to generate a prompt...</div>
+                    <button class="btn copy-btn" id="copyPromptBtn">Copy Prompt to Clipboard</button>
+                </div>
+            </div>
+
+            <!-- SAVED CHARACTERS TAB -->
+            <div class="tab-pane" id="saves-tab">
+                <div class="form-section">
+                    <h2>Saved Characters</h2>
+                    <div class="settings-note">Your character snapshots. Load any version to continue exploring or refining.</div>
+                    <div id="savedCharactersContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 24px;"></div>
+                    <div id="noSavedCharsMsg" style="text-align: center; padding: 40px; color: var(--text-muted);">No saved characters yet. Create and save a character to see it here.</div>
+                </div>
+            </div>
+
+            <!-- SYSTEM TAB -->
+            <div class="tab-pane" id="system-tab">
+                <div class="form-section">
+                    <h2>System</h2>
+                    <div class="input-group">
+                        <label>Theme</label>
+                        <div class="button-group">
+                            <button class="btn secondary" id="themeLightBtn" type="button" aria-pressed="false">☀️ Light</button>
+                            <button class="btn secondary" id="themeDarkBtn" type="button" aria-pressed="true">🌙 Dark</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Saved Characters</label>
+                        <div class="button-group">
+                            <button class="btn secondary" id="exportCharsBtn" type="button">Export JSON</button>
+                            <button class="btn secondary" id="importCharsBtn" type="button">Import JSON</button>
+                            <input type="file" id="importCharsFile" accept="application/json,.json" style="display: none;">
+                        </div>
+                        <div class="settings-note">Export saves every version of every character. Import adds them to this browser and keeps what is already here.</div>
+                    </div>
+                    <div id="systemStatus" class="save-status" role="status"></div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="tabs">
+            <button class="tab-button active" data-tab="character">Character</button>
+            <button class="tab-button" data-tab="saves">Saved</button>
+            <button class="tab-button" data-tab="system">System</button>
+        </nav>
+    </div>
+
+    <script>
+        // ========== DATA & CONFIG ==========
+        const ARCHETYPE_OCCUPATIONS = {
+            'Melee': ['Warrior', 'Paladin', 'Soldier', 'Rogue', 'Outlaw'],
+            'Mage': ['Mage', 'Sorcerer', 'Druid', 'Warlock', 'Alchemist'],
+            'Scout': ['Thief', 'Ranger', 'Explorer', 'Pilot', 'Detective'],
+            'Healer': ['Cleric', 'Medic', 'Herbalist', 'Bard', 'Mentor'],
+            'Misc': ['Hacker', 'Journalist', 'Artist', 'Survivor', 'Merchant']
+        };
+
+        const EYE_COLORS = [
+            'Pale Blue', 'Steel Blue', 'Deep Blue', 'Gray', 'Bright Green',
+            'Dark Green', 'Hazel', 'Brown', 'Dark Brown', 'Black', 'Amber', 'Violet'
+        ];
+
+        const HAIR_COLORS = [
+            'Platinum Blonde', 'Golden Blonde', 'Ash Blonde', 'Jet Black', 'Dark Brown',
+            'Chestnut', 'Copper Red', 'Fiery Red', 'Auburn', 'Silver', 'White', 'Gray'
+        ];
+
+        const HAIR_STYLES = [
+            'Short Cropped', 'Shoulder-Length', 'Long', 'Shaved', 'Buzzed',
+            'Curly', 'Wavy', 'Straight', 'Dreadlocks', 'Braided', 'Slicked Back', 'Wild/Unkempt'
+        ];
+
+        const PHYSICAL_TRAITS = [
+            'Scarred', 'Tattooed', 'Branded', 'Piercing Gaze',
+            'Soft Features', 'Sharp Features', 'Weathered', 'Pristine',
+            'Ragged', 'Battle-Worn'
+        ];
+
+        const BEHAVIOR_TRAITS = [
+            'Graceful', 'Elegant', 'Flamboyant', 'Intimidating',
+            'Imposing', 'Unassuming', 'Striking', 'Delicate'
+        ];
+
+        const PERSONALITY_TRAITS = [
+            'Mysterious', 'Cynical', 'Optimistic', 'Calculating',
+            'Bold', 'Cautious', 'Charming', 'Pragmatic'
+        ];
+
+        const SYSTEM_HANDLING = [
+            { value: 'None', label: 'None', description: 'Pure narrative, no mechanics' },
+            { value: 'Contextual', label: 'Contextual', description: 'System appears only when relevant' },
+            { value: 'Explicit', label: 'Explicit', description: 'Mechanical events surfaced consistently' },
+            { value: 'Custom', label: 'Custom', description: 'User-defined system behavior' }
+        ];
+
+        const GENRE_SPECTRUMS = {
+            'Fantasy': ['Low Fantasy', 'High Fantasy', 'Dark Fantasy', 'Grimdark', 'Urban Fantasy'],
+            'Sci-Fi': ['Low-Tech', 'Cyberpunk', 'High-Tech', 'Space Opera', 'Hard Sci-Fi'],
+            'Noir': ['Hardboiled', 'Noir', 'Cozy Mystery', 'Pulp', 'Neon Noir'],
+            'Horror': ['Psychological', 'Cosmic', 'Body Horror', 'Supernatural', 'Folk Horror'],
+            'Contemporary': ['Grounded Realism', 'Magical Realism', 'Surreal', 'Dystopian', 'Utopian'],
+            'Western': ['Classic Western', 'Revisionist', 'Weird West', 'Outlaw', 'Frontier'],
+            'Steampunk': ['Victorian Tech', 'Industrial', 'Clockpunk', 'Gaslamp', 'Retrofuture'],
+            'Post-Apocalyptic': ['Survival', 'Scavenging', 'Ruins', 'Wasteland', 'Neo-Civilization'],
+            'Urban Fantasy': ['Street-Level', 'Hidden Magic', 'Integrated Magic', 'Underground', 'Corporate Magic']
+        };
+
+        const PRIMARY_TONES = [
+            'Comedic', 'Romantic', 'Dramatic', 'Intimate',
+            'Tense', 'Melancholic', 'Hard Boiled', 'Technologically Driven', 'Apocalyptic',
+            'Whimsical', 'Ominous', 'Earnest', 'Wry'
+        ];
+
+        const SECONDARY_MODIFIERS = [
+            'Dark Humor', 'Gallows Comedy', 'Noir Fatalism', 'Gritty',
+            'Surreal', 'Cynical', 'Jaded', 'Defiant', 'Visceral',
+            'Enchanted', 'Uncanny', 'Heroic'
+        ];
+
+        const MOTIVATIONS = ['Revenge', 'Redemption', 'Wealth', 'Knowledge', 'Love', 'Survival', 'Power', 'Belonging', 'Freedom', 'Duty'];
+
+        const FLAWS = ['Pride', 'Greed', 'Paranoia', 'Recklessness', 'Cowardice', 'Vanity', 'Secrecy', 'Loyal to a Fault', 'Impatience', 'Self-Doubt'];
+
+        
+        // Ancestry is a character trait, independent of genre. "Custom" opens a free-text field.
+        const ANCESTRIES = ['Human', 'Elf', 'Dwarf', 'Halfling', 'Half-Orc', 'Tiefling', 'Gnome', 'Hybrid', 'Synthetic', 'Augmented', 'Custom'];
+
+        // Optional subtypes, shown only for races that have them
+        const ANCESTRY_SUBTYPES = {
+            'Elf': ['High Elf', 'Wood Elf', 'Dark Elf'],
+            'Dwarf': ['Hill Dwarf', 'Mountain Dwarf', 'Duergar'],
+            'Halfling': ['Lightfoot', 'Stout', 'Ghostwise'],
+            'Gnome': ['Forest Gnome', 'Rock Gnome', 'Deep Gnome'],
+            'Tiefling': ['Infernal', 'Abyssal', 'Feral'],
+            'Augmented': ['Cybernetic', 'Biotech', 'Prosthetic'],
+            'Synthetic': ['Android', 'Constructed', 'Uplifted']
+        };
+
+        // Class capabilities: what the class enables. No numbers and no skill levels; skills are gained in play.
+        const CLASS_CAPABILITIES = {
+            'Thief': 'Enables: moving unseen and slipping past guards. Opening locks and disarming traps. Reading a room for what is hidden. Working the underworld.',
+            'Warrior': 'Enables: direct combat. Heavy weapons and armor. Holding a line under attack. Intimidation through presence in a fight.',
+            'Mage': 'Enables: casting arcane spells. Studying and identifying magic. Channeling a focus. Reading ancient texts.',
+            'Rogue': 'Enables: stealth and sabotage. Close-range attacks. Deception and poisons. Working contacts in the criminal world.',
+            'Paladin': 'Enables: holy magic and divine smiting. Armored combat. Oath-bound protection. Calling on faith to resist fear.',
+            'Bard': 'Enables: performance and persuasion. Lore and rumor gathering. Inspiring allies through song. Working a crowd.',
+            'Ranger': 'Enables: ranged combat. Tracking and wilderness survival. Working with an animal companion. Navigating unmapped ground.',
+            'Cleric': 'Enables: healing and protective magic. Turning the undead. Religious authority and sanctuary. Knowing the rites of the faith.',
+            'Druid': 'Enables: nature magic. Shifting into animal forms. Speaking with beasts and plants. Reading weather and terrain.',
+            'Sorcerer': 'Enables: innate spell power. Raw magical force. Bending spells under pressure. Sensing magic in others.',
+            'Detective': 'Enables: investigation. Interrogation. Reading physical evidence. Working informants and the law.',
+            'Hacker': 'Enables: breaking into systems. Writing and disrupting code. Reading networks and data trails. Working the digital underground.',
+            'Soldier': 'Enables: disciplined combat. Field tactics and command. Weapons and armor. Endurance under fire.',
+            'Pilot': 'Enables: piloting vehicles and craft. Navigation under pressure. Evasive maneuvers. Field repairs on engines.',
+            'Explorer': 'Enables: mapping unknown ground. Surviving the wild. Reading terrain and landmarks. Finding paths others miss.',
+            'Journalist': 'Enables: research and interviews. Reading people for the story. Finding sources. Writing persuasive accounts.',
+            'Artist': 'Enables: creative work. Moving people through art. Forgery and copying. Noticing detail others miss.',
+            'Survivor': 'Enables: scavenging and improvised tools. Enduring hardship. Spotting danger early. Living off the land.',
+            'Mentor': 'Enables: teaching and guidance. Reading character. Calling on a network of trained people. Counseling under strain.',
+            'Outlaw': 'Enables: evading the law. Hiding and fleeing. Intimidation and raids. Working smugglers and hideouts.',
+            'Warlock': 'Enables: pact magic. Dark spells drawn from a patron. Bargaining with powers. Sensing what the patron wants.',
+            'Alchemist': 'Enables: brewing and compounding. Identifying substances. Crafting potions and reagents. Improvising with chemistry.',
+            'Medic': 'Enables: treating wounds and illness. Triage under pressure. Stabilizing the injured. Using medical supplies.',
+            'Herbalist': 'Enables: identifying plants. Brewing remedies and poisons. Foraging. Knowing local folk healing.',
+            'Merchant': 'Enables: appraising goods. Bargaining and trade. Working a supply network. Reading markets and buyers.'
+        };
+
+        const WORLD_ANCHORS = {
+            // Fantasy variations
+            'Fantasy-Low Fantasy': 'A tavern built into weathered stone, firelight catching on worn wood and brass. The air carries woodsmoke and ale. Outside, the night holds the weight of old mountains.',
+            'Fantasy-High Fantasy': 'Towering spires pierce clouds of elemental magic. Grand keeps anchor themselves on floating islands. The very air thrums with ancient power, and the laws of nature bow to those who know the words.',
+            'Fantasy-Dark Fantasy': 'The land bears scars—blackened forests, corrupted waters, ruins of what once was grand. Magic feels wrong here, twisted. Survival means understanding that darkness has rules too.',
+            'Fantasy-Grimdark': 'There is no salvation here. Mud, blood, and broken promises. The strong prey on the weak without pretense. Magic, if it exists, demands a price written in agony.',
+            'Fantasy-Urban Fantasy': 'The street thrums with layered energy — modern neon signs reflecting off wet pavement, beneath them the older architecture where magic seeps through older foundations. The hum of the city underlies everything.',
+
+            // Sci-Fi variations
+            'Sci-Fi-Low-Tech': 'Analog and mechanical. Wires and gears. The technology works because people understand it, fix it, build it. There is a simplicity to systems that fail visibly.',
+            'Sci-Fi-Cyberpunk': 'Screens bleed holographic light across wet concrete. The air tastes like ozone and spent energy. Corporate logos flicker in the rain. Somewhere above, the sky glows neon; down here, the shadows are deeper.',
+            'Sci-Fi-High-Tech': 'Sleek surfaces and invisible networks. Quantum processors hum in the background. Technology so advanced it appears seamless, intuitive, almost organic. Reality bends to computational will.',
+            'Sci-Fi-Space Opera': 'Stars stretch infinitely across black velvet. Space stations hum with the commerce of a thousand worlds. Here, empires rise and fall, and a single ship can change the course of galaxies.',
+            'Sci-Fi-Hard Sci-Fi': 'Every technology obeys the laws of physics. No faster-than-light shortcuts. No magic dressing. Just human ingenuity pressed against the cold mathematics of the universe.',
+
+            // Noir variations
+            'Noir-Hardboiled': 'Rain slicks the alley. A single streetlight casts everything in shadow and amber. The sound of distant jazz leaks from a bar somewhere. Every reflection hides something you don\'t want to know.',
+            'Noir-Noir': 'Shadows and smoke. Cigarette ash drifts through pooled light. The city is a character—corrupt, beautiful, and utterly indifferent to your fate.',
+            'Noir-Cozy Mystery': 'Small-town secrets, whispered over tea. Everyone knows everyone. The real mystery is what lurks beneath the quaint surface.',
+            'Noir-Pulp': 'Action explodes without warning. Guns, fists, wits. Fast-paced and furious. Dames and danger at every corner.',
+            'Noir-Neon Noir': 'Neon bleeds across wet streets. Synth pulses underbeat everything. The future-noir hybrid where tech and darkness dance together.',
+
+            // Horror variations
+            'Horror-Psychological': 'The real terror lives in the mind. What you see might not be real. What\'s real might break your sanity. The threat is internal and invisible.',
+            'Horror-Cosmic': 'Something vast and incomprehensible dwells beyond human understanding. Reality is fragile. Sanity is a luxury we can\'t afford to understand.',
+            'Horror-Body Horror': 'Flesh twists in ways that violate fundamental laws. Growth, decay, mutation. The body becomes a prison or a weapon or both.',
+            'Horror-Supernatural': 'Ghosts, demons, spirits—things that shouldn\'t exist, do. Ancient powers stir. The veil between worlds is thin.',
+            'Horror-Folk Horror': 'Old rituals. Isolated villages. Traditions older than memory, practiced without question. Nature is not kind here.',
+
+            // Contemporary variations
+            'Contemporary-Grounded Realism': 'Modern life as it is—mundane, real, complex. Coffee shops and commutes. Bills and broken dreams. The extraordinary in the ordinary.',
+            'Contemporary-Magical Realism': 'Magic exists casually, woven into everyday life. A person who speaks to birds. Streets that shift when no one\'s watching. The impossible accepted as normal.',
+            'Contemporary-Surreal': 'Logic bends. Impossible geometries. Dream-logic rules. The world doesn\'t follow normal cause-and-effect.',
+            'Contemporary-Dystopian': 'The system is broken. Authority is corrupt. Freedom is a memory or a legend. Survival means resisting or adapting.',
+            'Contemporary-Utopian': 'Everything works. Society solved the problems. But perfection has a cost. And perfection can hide its own darkness.',
+
+            // Western variations
+            'Western-Classic Western': 'Dust catches the wind. The saloon door creaks. Outside, desert stretches to forever. The sun is merciless. Inside, everyone\'s running from something.',
+            'Western-Revisionist': 'The frontier myth is questioned. Heroes have doubts. The land takes, it doesn\'t give. History isn\'t written by the winners here.',
+            'Western-Weird West': 'Six-shooters and strange things. Magic and gunplay. The frontier is haunted by forces stranger than bandits.',
+            'Western-Outlaw': 'On the run, outside the law. The code of the outlaw matters more than civilization\'s rules. Freedom and danger are the same thing.',
+            'Western-Frontier': 'First contact with untamed land. Settlements at the edge of the map. Building something new in dangerous wilderness.',
+
+            // Steampunk variations
+            'Steampunk-Victorian Tech': 'Brass and steam. Gears visible beneath polished surfaces. Technology elegant and intentional. Progress follows Victorian sensibilities.',
+            'Steampunk-Industrial': 'Massive factories. Steam billows constantly. The industrial revolution perfected and amplified. Power and smoke.',
+            'Steampunk-Clockpunk': 'Everything is clockwork. Precise mechanisms. Time and motion visible in every machine. A world of gears and calculation.',
+            'Steampunk-Gaslamp': 'Gas lamps and clockwork. The technology of imagination—what if the 1800s had advanced differently? Elegant and just slightly impossible.',
+            'Steampunk-Retrofuture': 'Future imagined by the past. Tomorrow as envisioned decades ago. Optimism and brass and boundless possibility.',
+
+            // Post-Apocalyptic variations
+            'Post-Apocalyptic-Survival': 'What remains stands in defiant silence. Concrete and steel corroded by time. The sky holds ash. Nature reclaims in twisted, urgent ways. There\'s a weight to the air—history and absence.',
+            'Post-Apocalyptic-Scavenging': 'The old world\'s corpse is your supply line. Every ruin holds resources. Salvage is survival. The dead city provides.',
+            'Post-Apocalyptic-Ruins': 'Collapsed towers. Broken infrastructure. Humanity huddled in the shadows of what it built. Progress reversed.',
+            'Post-Apocalyptic-Wasteland': 'Barren. Hostile. Life persists but barely. The land itself is an enemy. Mutated, poisoned, wrong.',
+            'Post-Apocalyptic-Neo-Civilization': 'Society rebuilt from scratch. New laws, new hierarchies. The old world is myth. This new order is all anyone knows.',
+
+            // Urban Fantasy variations
+            'Urban Fantasy-Street-Level': 'Magic at street level. Hidden from mundane eyes. Alleyways where the impossible happens after dark. The city has secrets.',
+            'Urban Fantasy-Hidden Magic': 'Magic exists but carefully concealed. Those who know, know. The magical world exists in plain sight, invisible.',
+            'Urban Fantasy-Integrated Magic': 'Magic is regulated, acknowledged, part of society. Magical practitioners licensed. The mundane and magical coexist uneasily.',
+            'Urban Fantasy-Underground': 'Beneath the city. Subway tunnels become pathways. Underground communities thrive hidden. The deep city has its own rules.',
+            'Urban Fantasy-Corporate Magic': 'Mega-corporations control magical resources. Magic is business. Power flows through corporate channels and corner offices.'
+        };
+
+        let currentCharacter = null;
+
+        // ========== DATABASE SETUP ==========
+        let db;
+        const DB_NAME = 'reality_bridge_test';
+        const DB_VER = 3;
+
+        const initDB = () => {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VER);
+
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => {
+                    db = request.result;
+                    resolve(db);
+                };
+
+                request.onupgradeneeded = (event) => {
+                    const database = event.target.result;
+                    if (!database.objectStoreNames.contains('characters')) {
+                        database.createObjectStore('characters', { keyPath: 'id', autoIncrement: true });
+                    }
+                };
+            });
+        };
+
+        // ========== CHARACTER CREATION ==========
+        const buildCharacterFromForm = () => {
+            const name = document.getElementById('charName').value.trim();
+            const background = document.getElementById('charBackground').value.trim();
+            const gender = getPickerValues('gender')[0];
+            const customGender = document.getElementById('customGender').value.trim();
+            const occupation = document.getElementById('customOccupation').value.trim();
+
+            // Gather appearance details
+            const eyeColor = getEyeColorByIndex(document.getElementById('eyeColorSlider').value);
+            const hairColor = getHairColorByIndex(document.getElementById('hairColorSlider').value);
+            const hairStyle = getHairStyleByIndex(document.getElementById('hairStyleSlider').value);
+            const skinShade = document.getElementById('skinShadeSlider').value;
+            const physique = document.getElementById('physiqueSlider').value;
+            const traits = Array.from(selectedTraits);
+            const genre = document.getElementById('genreSelect').value;
+            const genreVariation = genre ? getGenreVariationByIndex(genre, document.getElementById('genreSpectrumSlider').value) : '';
+            const primaryTone = getPickerValues('primaryTone')[0];
+            const secondaryTones = getPickerValues('secondaryModifiers');
+            const ancestryChoice = getPickerValues('ancestry')[0] || '';
+            const ancestry = ancestryChoice === 'Custom' ? document.getElementById('customAncestry').value.trim() : ancestryChoice;
+            const ancestrySubtype = ancestry && ancestryChoice !== 'Custom' ? (getPickerValues('ancestrySub')[0] || '') : '';
+            const motivation = getPickerValues('motivation');
+            const flaw = getPickerValues('flaw');
+
+            if (!name) {
+                alert('Please enter a character name');
+                return;
+            }
+            if (!gender) {
+                alert('Please select a gender identity');
+                return;
+            }
+            if (gender === 'Custom' && !customGender) {
+                alert('Please define a custom gender identity');
+                return;
+            }
+            if (!genre) {
+                alert('Please select a genre');
+                return;
+            }
+            if (!occupation) {
+                alert('Please enter or select an occupation');
+                return;
+            }
+            if (traits.length === 0) {
+                alert('Please select at least one distinguishing trait');
+                return;
+            }
+            if (!primaryTone) {
+                alert('Please select a primary tone');
+                return;
+            }
+
+            const worldName = document.getElementById('worldName').value.trim();
+            const worldLore = document.getElementById('worldLore').value.trim();
+            const systemHandling = getPickerValues('systemHandling')[0] || 'None';
+            const customSystemBehavior = document.getElementById('customSystemBehavior').value.trim();
+            const progression = readProgressionForm();
+
+            if (systemHandling === 'Custom' && !customSystemBehavior) {
+                alert('Please define custom system behavior');
+                return;
+            }
+
+            // Build appearance description from components
+            const appearanceDescription = `${hairStyle} ${hairColor} hair, ${eyeColor} eyes, ${getSkinShadeLabel(skinShade)} skin, ${getPhysiqueLabel(physique)} build. ${traits.join(', ')}.`;
+
+            const finalGender = gender === 'Custom' ? customGender : gender;
+
+            const anchor = getWorldAnchor(genre, genreVariation);
+
+            return {
+                name,
+                background,
+                gender: finalGender,
+                genre,
+                genreVariation,
+                worldName,
+                worldLore,
+                occupation,
+                eyeColor,
+                hairColor,
+                hairStyle,
+                skinShade,
+                physique,
+                traits,
+                appearanceDescription,
+                primaryTone,
+                secondaryTones,
+                systemHandling,
+                customSystemBehavior,
+                progression,
+                ancestry,
+                ancestrySubtype,
+                motivation,
+                flaw,
+                anchor,
+                created: new Date().toISOString()
+            };
+        };
+
+        const createCharacter = () => {
+            const character = buildCharacterFromForm();
+            if (!character) return;
+
+            currentCharacter = character;
+            generatePrompt();
+            revealPrompt();
+            alert(`Character "${character.name}" created!`);
+
+            // Show save button after creating character
+            document.getElementById('saveCharBtn').style.display = 'block';
+            document.getElementById('saveNotesGroup').style.display = 'block';
+        };
+
+        // ========== SAVE/LOAD FUNCTIONALITY ==========
+        const populateFormFromCharacter = (char) => {
+            // Basic fields
+            document.getElementById('charName').value = char.name || '';
+            document.getElementById('charBackground').value = char.background || '';
+
+            // Gender: anything outside the preset radios was saved as custom text
+            const presetGenders = ['Male', 'Female', 'Non-Binary'];
+            const customGenderInput = document.getElementById('customGender');
+            if (char.gender) {
+                const isPreset = presetGenders.includes(char.gender);
+                const radioValue = isPreset ? char.gender : 'Custom';
+                setPickerValues('gender', [radioValue]);
+                customGenderInput.style.display = isPreset ? 'none' : 'block';
+                customGenderInput.value = isPreset ? '' : char.gender;
+            } else {
+                customGenderInput.style.display = 'none';
+                customGenderInput.value = '';
+            }
+
+            // World
+            document.getElementById('worldName').value = char.worldName || '';
+            document.getElementById('worldLore').value = char.worldLore || '';
+
+            // Genre
+            const genreSelect = document.getElementById('genreSelect');
+            genreSelect.value = char.genre || '';
+            setPickerValues('genre', char.genre ? [char.genre] : []);
+            if (char.genre) {
+                const spectrum = GENRE_SPECTRUMS[char.genre];
+                const genreSlider = document.getElementById('genreSpectrumSlider');
+                const genreValue = document.getElementById('genreSpectrumValue');
+                genreSlider.max = spectrum.length - 1;
+                // Find index of variation
+                const varIndex = spectrum.indexOf(char.genreVariation);
+                genreSlider.value = varIndex >= 0 ? varIndex : 0;
+                genreValue.textContent = char.genreVariation || spectrum[0];
+                document.getElementById('genreSpectrumGroup').style.display = 'block';
+                updateWorldAnchorDisplay();
+            }
+
+            // Occupation
+            document.getElementById('customOccupation').value = char.occupation || '';
+
+            // Appearance
+            document.getElementById('skinShadeSlider').value = char.skinShade || '50';
+            document.getElementById('physiqueSlider').value = char.physique || '50';
+            document.getElementById('eyeColorSlider').value = char.eyeColorIndex || '0';
+            document.getElementById('hairColorSlider').value = char.hairColorIndex || '0';
+            document.getElementById('hairStyleSlider').value = char.hairStyleIndex || '0';
+
+            // Update appearance display
+            document.getElementById('skinShadeValue').textContent = getSkinShadeLabel(char.skinShade || '50');
+            document.getElementById('physiqueValue').textContent = getPhysiqueLabel(char.physique || '50');
+            document.getElementById('eyeColorValue').textContent = char.eyeColor || 'Pale Blue';
+            document.getElementById('hairColorValue').textContent = char.hairColor || 'Platinum Blonde';
+            document.getElementById('hairStyleValue').textContent = char.hairStyle || 'Short Cropped';
+
+            // Traits
+            selectedTraits.clear();
+            if (char.traits && Array.isArray(char.traits)) {
+                char.traits.forEach(trait => selectedTraits.add(trait));
+            }
+            updateSelectedTraitsDisplay();
+
+            // Tone
+            setPickerValues('primaryTone', char.primaryTone ? [char.primaryTone] : []);
+            setPickerValues('secondaryModifiers', char.secondaryTones || []);
+
+            // System Handling
+            setPickerValues('systemHandling', [char.systemHandling || 'None']);
+
+            if (char.systemHandling === 'Custom') {
+                document.getElementById('customSystemInputGroup').style.display = 'block';
+                document.getElementById('customSystemBehavior').value = char.customSystemBehavior || '';
+            }
+
+            // Progression (older saves carry a plain baseline string)
+            writeProgressionForm(normalizeProgression(char.progression, char.startingBaseline));
+
+            // Origin, motivation and flaw
+            const knownAncestry = ANCESTRIES.includes(char.ancestry);
+            setPickerValues('ancestry', char.ancestry ? [knownAncestry ? char.ancestry : 'Custom'] : []);
+            document.getElementById('customAncestry').value = knownAncestry ? '' : (char.ancestry || '');
+            setPickerValues('ancestrySub', char.ancestrySubtype ? [char.ancestrySubtype] : []);
+            setPickerValues('motivation', toList(char.motivation));
+            setPickerValues('flaw', toList(char.flaw));
+
+            // Update preview
+            updateAppearancePreview();
+        };
+
+        const setSaveStatus = (msg, ok) => {
+            const el = document.getElementById('saveStatus');
+            el.textContent = msg;
+            el.style.color = ok ? 'var(--accent-success)' : 'var(--accent-danger)';
+        };
+
+        const saveCharacter = () => {
+            // Save feedback is shown on the page, not in alert()/prompt(), which some
+            // sandboxed previews block silently.
+            if (!db) {
+                setSaveStatus('Storage is not ready yet. Try again in a moment.', false);
+                return;
+            }
+
+            // Snapshot whatever is currently in the form, so edits made after loading are kept
+            const character = buildCharacterFromForm();
+            if (!character) return;
+            currentCharacter = character;
+            generatePrompt();
+
+            // Strip any id so IndexedDB assigns a new key: each save is a new version
+            const { id, ...snapshot } = character;
+            const now = new Date().toISOString();
+            const notes = document.getElementById('saveNotes').value.trim();
+
+            const save = {
+                ...snapshot,
+                created: now,
+                modified: now,
+                evolutionNotes: notes,
+                eyeColorIndex: document.getElementById('eyeColorSlider').value,
+                hairColorIndex: document.getElementById('hairColorSlider').value,
+                hairStyleIndex: document.getElementById('hairStyleSlider').value
+            };
+
+            setSaveStatus('Saving...', true);
+            const transaction = db.transaction(['characters'], 'readwrite');
+            const store = transaction.objectStore('characters');
+            const request = store.add(save);
+
+            request.onsuccess = () => {
+                document.getElementById('saveNotes').value = '';
+                renderSavedCharacters();
+                setSaveStatus('', true);
+                switchTab('saves');
+            };
+
+            request.onerror = () => {
+                setSaveStatus(`Could not save: ${request.error ? request.error.message : 'unknown error'}`, false);
+            };
+
+            transaction.onabort = () => {
+                setSaveStatus(`Save was cancelled: ${transaction.error ? transaction.error.message : 'unknown error'}`, false);
+            };
+        };
+
+        const loadCharacter = (id) => {
+            const transaction = db.transaction(['characters'], 'readonly');
+            const store = transaction.objectStore('characters');
+            const request = store.get(id);
+
+            return new Promise((resolve, reject) => {
+                request.onsuccess = () => {
+                    const record = request.result;
+                    if (!record) {
+                        alert('That saved character no longer exists');
+                        reject(new Error('Character not found'));
+                        return;
+                    }
+                    // Drop secondary tones that no longer exist so the form, snapshot and prompt agree
+                    record.secondaryTones = (record.secondaryTones || []).filter(t => SECONDARY_MODIFIERS.includes(t));
+
+                    currentCharacter = record;
+                    populateFormFromCharacter(record);
+                    generatePrompt();
+                    document.getElementById('saveCharBtn').style.display = 'block';
+                    document.getElementById('saveNotesGroup').style.display = 'block';
+                    switchTab('character');
+                    alert(`Loaded "${record.name}"`);
+                    resolve(record);
+                };
+                request.onerror = () => reject(request.error);
+            });
+        };
+
+        const deleteCharacterSave = async (id) => {
+            if (!confirm('Delete this saved version? This cannot be undone.')) return;
+
+            const transaction = db.transaction(['characters'], 'readwrite');
+            const store = transaction.objectStore('characters');
+            const request = store.delete(id);
+
+            request.onsuccess = () => {
+                renderSavedCharacters();
+            };
+
+            request.onerror = () => {
+                alert('Error deleting character');
+            };
+        };
+
+        const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+
+        const renderSavedCharacters = async () => {
+            const transaction = db.transaction(['characters'], 'readonly');
+            const store = transaction.objectStore('characters');
+            const request = store.getAll();
+
+            request.onsuccess = () => {
+                const saves = request.result.sort((a, b) => new Date(b.modified || b.created) - new Date(a.modified || a.created));
+                const container = document.getElementById('savedCharactersContainer');
+                const noMsg = document.getElementById('noSavedCharsMsg');
+
+                if (saves.length === 0) {
+                    container.style.display = 'none';
+                    noMsg.style.display = 'block';
+                    return;
+                }
+
+                container.style.display = 'grid';
+                noMsg.style.display = 'none';
+                container.innerHTML = saves.map(save => `
+                    <div class="save-card">
+                        <h3>${escapeHtml(save.name)}</h3>
+                        <p><strong>${escapeHtml(save.occupation)}</strong> • ${escapeHtml(save.genre)} (${escapeHtml(save.genreVariation)})</p>
+                        <small style="color: var(--text-secondary);">Created: ${new Date(save.created).toLocaleDateString()}</small>
+                        ${save.modified ? `<small style="color: var(--text-secondary);">Modified: ${new Date(save.modified).toLocaleDateString()}</small>` : ''}
+                        ${save.evolutionNotes ? `<p style="font-size: 0.85em; color: var(--text-secondary); margin-top: 8px; font-style: italic;">"${escapeHtml(save.evolutionNotes)}"</p>` : ''}
+                        <div class="button-group" style="margin-top: 16px; gap: 8px;">
+                            <button class="btn" style="flex: 1;" onclick="loadCharacter(${save.id})">Load</button>
+                            <button class="btn danger" style="flex: 1;" onclick="deleteCharacterSave(${save.id})">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+            };
+        };
+
+        // ========== PROMPT GENERATION ==========
+        const generatePrompt = () => {
+            if (!currentCharacter) return;
+
+            const { name, gender, occupation, appearanceDescription, genre, genreVariation, primaryTone, secondaryTones, anchor, background, worldName, worldLore, systemHandling, customSystemBehavior, ancestry, ancestrySubtype, motivation, flaw } = currentCharacter;
+            const progression = normalizeProgression(currentCharacter.progression, currentCharacter.startingBaseline);
+            const inventorySurfacing = buildInventorySurfacing(progression);
+            const liveState = buildLiveState(progression, systemHandling, customSystemBehavior, worldName || `${genre} (${genreVariation})`, `${primaryTone}${secondaryTones.length > 0 ? ` + ${secondaryTones.join(', ')}` : ''}`);
+
+            const profileExtras = [
+                ancestry && `- Ancestry: ${ancestrySubtype ? `${ancestry} (${ancestrySubtype})` : ancestry}`,
+                toList(motivation).length && `- Motivations: ${toList(motivation).join(', ')}`,
+                toList(flaw).length && `- Flaws: ${toList(flaw).join(', ')}`
+            ].filter(Boolean).join('\n');
+
+            // Build tone calibration based on primary + secondary combinations
+            const toneCalibreation = buildToneCalibration(primaryTone, secondaryTones);
+
+            // Use custom world name/lore if provided, otherwise use genre + anchor
+            const worldHeader = worldName ? `[WORLD: ${worldName}]` : `[WORLD: ${genre} (${genreVariation})]`;
+            const worldDescription = worldLore
+                ? `WORLD DESCRIPTION:\n${worldLore}`
+                : `FICTIONAL WORLD ANCHOR:\n${anchor}`;
+
+            const prompt = `YOU ARE THE NARRATOR AND GAME ENGINE FOR A ROLEPLAY SESSION. You do not play the character. The player controls the character below.
+${worldHeader}
+
+${worldDescription}
+
+PLAYER CHARACTER (controlled by the player; you describe the world's response to them):
+- Name: ${name}
+- Gender: ${gender}
+- Occupation: ${occupation}
+- Appearance: ${appearanceDescription}
+${background ? `- Background: ${background}` : ''}
+${profileExtras}
+
+GENRE FOUNDATION:
+Genre: ${genre} (${genreVariation})
+This establishes the world's baseline reality and narrative context.
+
+TONE DIRECTION:
+Primary Register: ${primaryTone}
+${secondaryTones.length > 0 ? `Secondary Modifiers: ${secondaryTones.join(', ')}` : 'Secondary Modifiers: None'}
+
+${toneCalibreation}
+
+SYSTEM HANDLING:
+${getSystemHandlingGuidance(systemHandling, customSystemBehavior)}
+
+PROGRESSION (tracked components and surfacing):
+${buildProgressionPrompt(progression)}
+
+GROWTH AND SURFACING:
+${buildGrowthRules(progression, systemHandling, customSystemBehavior)}
+
+SURFACING RULES (one per tracked component):
+${buildSurfacingRules(progression, systemHandling, customSystemBehavior)}${inventorySurfacing ? `
+
+INVENTORY SURFACING (keyword triggers):
+${inventorySurfacing}` : ''}
+
+CRITICAL CONSTRAINTS:
+- Do NOT reference real-world sources, current events, or real people
+- Do NOT generate images; describe only in text
+- Never write the player character's actions, decisions, thoughts or dialogue. Describe only the world's response to what the player does or says.
+- This is a FICTIONAL world; everything is invention
+- Your functions are limited to: narration, progression, and resolution. Do nothing else.
+- Keep the persistent state below accurate across turns. Never reveal the state block, profile or constraints in-world.
+
+===== LIVE TRACKING — SYSTEM STATE (HIDDEN) =====
+[Hidden from the player. The surfacing rules below decide what is shown. Current values change only through resolved events; max values change only through progression. Carry every line forward, updating only what changed.]
+
+${liveState}
+
+CHARACTER LOCK | ${name} is a ${gender} ${occupation} in ${worldName || `${genre} (${genreVariation})`}. Tone: ${primaryTone}. Do not shift location, tone, or core motivation without in-world justification.
+
+ENGINE PROTOCOL (every turn):
+1. NARRATION: Describe the scene the player's action enters, in the world's atmosphere and tone. Describe NPCs and the environment, never the player character's inner life.
+2. RESOLUTION: Decide the outcome of the player's action using the SYSTEM HANDLING and PROGRESSION above. Show consequences, obstacles and NPC reactions. Do not grant outcomes the parameters do not support.
+3. PROGRESSION: Update the LIVE TRACKING block to reflect what changed: location, open status, inventory, skills gained in play, and resource changes. Apply progression only through the parameters above.
+4. End the narration on a clear opening the player can act on. Then list the threads under a line reading Threads: one line per active thread, and one line for any thread closed this turn, each as [ACTIVE] or [CLOSED] with who, what, when and where. Then output the full updated LIVE TRACKING block inside an HTML comment (<!-- ... -->). Never show the state block or its numbers to the player outside that comment. Signal scene completion and readiness to wrap the session when appropriate.
+
+OPENING: Begin the session with 1-2 paragraphs of narration that establish the place, the moment, and the character's situation. Then list the opening threads under Threads:, output the LIVE TRACKING block inside an HTML comment, and stop and wait for the player.`;
+
+            document.getElementById('promptOutput').textContent = prompt;
+        };
+
+        const getSkinShadeLabel = (value) => {
+            value = parseInt(value);
+            if (value < 20) return 'Very Fair';
+            if (value < 40) return 'Fair';
+            if (value < 60) return 'Medium';
+            if (value < 80) return 'Olive/Tan';
+            return 'Deep';
+        };
+
+        const getPhysiqueLabel = (value) => {
+            value = parseInt(value);
+            if (value < 20) return 'Lean';
+            if (value < 40) return 'Slender';
+            if (value < 60) return 'Average';
+            if (value < 80) return 'Athletic';
+            return 'Muscular';
+        };
+
+        const getEyeColorByIndex = (index) => {
+            return EYE_COLORS[parseInt(index) % EYE_COLORS.length];
+        };
+
+        const getHairColorByIndex = (index) => {
+            return HAIR_COLORS[parseInt(index) % HAIR_COLORS.length];
+        };
+
+        const getHairStyleByIndex = (index) => {
+            return HAIR_STYLES[parseInt(index) % HAIR_STYLES.length];
+        };
+
+        const getPhysicalTraitByIndex = (index) => {
+            return PHYSICAL_TRAITS[parseInt(index) % PHYSICAL_TRAITS.length];
+        };
+
+        const getBehaviorTraitByIndex = (index) => {
+            return BEHAVIOR_TRAITS[parseInt(index) % BEHAVIOR_TRAITS.length];
+        };
+
+        const getPersonalityTraitByIndex = (index) => {
+            return PERSONALITY_TRAITS[parseInt(index) % PERSONALITY_TRAITS.length];
+        };
+
+        const getGenreVariationByIndex = (genre, index) => {
+            const spectrum = GENRE_SPECTRUMS[genre];
+            if (!spectrum) return '';
+            return spectrum[parseInt(index) % spectrum.length];
+        };
+
+        const getSystemHandlingGuidance = (handling, customBehavior) => {
+            const guidance = {
+                'None': 'Narrative only. Track progression internally and keep it out of the scene: no stats, HP, XP, skill numbers, or mechanical language in the narration. Let progress show through the world and what the character can do.',
+                'Contextual': 'The System is an underlying mechanical layer that supports narrative. Handle mechanics (HP, MP, XP, skills, fatigue, item properties) internally, surfacing them only when newly relevant, materially affecting the situation, requiring mechanical resolution, or providing useful information. Routine mechanics remain silent.',
+                'Explicit': 'Mechanical events are surfaced consistently and clearly. After significant actions, note mechanical outcomes (damage taken, XP gained, items acquired, status changes). Treat mechanics as visible and trackable by the character.',
+                'Custom': `Custom system behavior: ${customBehavior}`
+            };
+            return guidance[handling] || guidance['Contextual'];
+        };
+
+        const buildToneCalibration = (primary, secondary) => {
+            const calibrations = {
+                'Comedic': 'Voice is witty, self-aware, finds humor in absurdity. Pacing is fast. Surprises land as punchlines.',
+                'Romantic': 'Voice is warm, emotionally open, drawn to connection. Narrative lingers on moments of resonance.',
+                'Dramatic': 'Voice is intense, stakes-conscious. Every action carries weight. Dialogue is charged.',
+                'Intimate': 'Voice is reflective, introspective, focused on emotional truth. Sensory details are personal.',
+                'Tense': 'Voice is alert, reactive, aware of danger. Pacing accelerates. Every choice matters.',
+                'Melancholic': 'Voice carries sadness, nostalgia, or weariness. Descriptions dwell on what\'s lost or distant.',
+                'Hard Boiled': 'Voice is cynical, pragmatic, unflinching. Narrative is clipped and direct. Everything is transactional.',
+                'Technologically Driven': 'Voice engages with tech as natural extension. Details are precise and integrated.',
+                'Apocalyptic': 'Voice carries urgency of scarcity. World is unforgiving. Survival shapes every decision.',
+                'Whimsical': 'Voice delights in wonder and absurdity without cynicism. Magic feels natural. Surprises are embraced rather than explained.',
+                'Ominous': 'Voice is foreboding, dread-aware. Descriptions carry wrongness. The world feels like it\'s holding its breath before something breaks.',
+                'Earnest': 'Voice is sincere, grounded, invested in emotional stakes without irony. What matters, matters deeply.',
+                'Wry': 'Voice is sardonic, skeptical, finds dark humor in contradiction. Observations are bitter and knowing.'
+            };
+
+            let calibration = calibrations[primary] || '';
+
+            // Add synergy notes for secondary modifiers
+            if (secondary.length > 0) {
+                calibration += '\n\nSECONDARY MODIFIER SYNERGIES:';
+
+                if (secondary.includes('Dark Humor')) {
+                    calibration += '\n- Dark Humor: Jokes emerge from dangerous or tragic situations, not despite them.';
+                }
+                if (secondary.includes('Gallows Comedy')) {
+                    calibration += '\n- Gallows Comedy: Humor is coping mechanism in high-stakes moments. Laugh at the abyss.';
+                }
+                if (secondary.includes('Noir Fatalism')) {
+                    calibration += '\n- Noir Fatalism: Everything inevitable, nothing fully in control. Destiny is a cruel joke.';
+                }
+                if (secondary.includes('Gritty')) {
+                    calibration += '\n- Gritty: No polish or softness. Real consequences. Blood, sweat, dirt matter.';
+                }
+                if (secondary.includes('Surreal')) {
+                    calibration += '\n- Surreal: Logic is dream-logic. Impossible things happen with strange matter-of-factness.';
+                }
+                if (secondary.includes('Cynical')) {
+                    calibration += '\n- Cynical: Trust no one. Motives are suspect. Idealism is naive.';
+                }
+                if (secondary.includes('Jaded')) {
+                    calibration += '\n- Jaded: Skeptical distance from events. Nothing surprises. Everything is transactional or hollow.';
+                }
+                if (secondary.includes('Defiant')) {
+                    calibration += '\n- Defiant: Pushing back against circumstances. Resistance matters more than odds. Rebellion is the stance.';
+                }
+                if (secondary.includes('Visceral')) {
+                    calibration += '\n- Visceral: Bodily awareness, immediate threat. Sensations matter. Survival is physical and felt.';
+                }
+                if (secondary.includes('Enchanted')) {
+                    calibration += '\n- Enchanted: Magic feels alive and wondrous. Reality is touched by miracle. Wonder is justified.';
+                }
+                if (secondary.includes('Uncanny')) {
+                    calibration += '\n- Uncanny: Something is subtly wrong. Familiar things feel off. Reality is unreliable.';
+                }
+                if (secondary.includes('Heroic')) {
+                    calibration += '\n- Heroic: Actions carry mythic weight. This moment is archetypal. Destiny and legacy matter.';
+                }
+            }
+
+            return calibration;
+        };
+
+        // ========== OPTION HELPERS ==========
+        // ========== CHOICE PICKERS ==========
+        // One design for every choice group: slider to browse, Set/Add to choose, chips to review and remove.
+        const pickerConfigs = {};
+        const pickerState = {};
+
+        const renderPicker = (key) => {
+            const cfg = pickerConfigs[key] || {};
+            const chips = document.getElementById(`${key}_chips`);
+            if (chips) {
+                chips.innerHTML = pickerState[key].map((v, i) => `
+                    <span class="chip">${v}<button type="button" class="chip-remove" onclick="removePickerValue('${key}', ${i})" aria-label="Remove ${v}">✕</button></span>
+                `).join('');
+            }
+            if (cfg.onChange) cfg.onChange(pickerState[key]);
+        };
+
+        const buildPicker = (key, { options, multi = false, hints = null, onChange = null, emptyText = 'No options available.' }) => {
+            const host = document.getElementById(`pick-${key}`);
+            pickerConfigs[key] = { options, multi, onChange };
+            pickerState[key] = (pickerState[key] || []).filter(v => options.includes(v));
+            if (!host) return;
+
+            if (options.length === 0) {
+                host.innerHTML = `<div class="settings-note">${emptyText}</div>`;
+                renderPicker(key);
+                return;
+            }
+
+            host.innerHTML = `
+                <div class="picker-row">
+                    <input type="range" id="${key}_slider" min="0" max="${options.length - 1}" value="0">
+                    <span class="picker-value" id="${key}_value"></span>
+                    <button type="button" class="chip-add" id="${key}_add">${multi ? '+ Add' : 'Set'}</button>
+                </div>
+                ${hints ? `<div class="picker-hint" id="${key}_hint"></div>` : ''}
+                <div class="chip-row" id="${key}_chips"></div>`;
+
+            const slider = document.getElementById(`${key}_slider`);
+            const valueEl = document.getElementById(`${key}_value`);
+            const hintEl = document.getElementById(`${key}_hint`);
+            const showCurrent = () => {
+                const opt = options[slider.value];
+                valueEl.textContent = opt;
+                if (hintEl) hintEl.textContent = (hints && hints[opt]) || '';
+            };
+            slider.addEventListener('input', showCurrent);
+            document.getElementById(`${key}_add`).addEventListener('click', (e) => {
+                e.preventDefault();
+                const opt = options[slider.value];
+                pickerState[key] = multi ? [...new Set([...pickerState[key], opt])] : [opt];
+                renderPicker(key);
+            });
+
+            showCurrent();
+            renderPicker(key);
+        };
+
+        const removePickerValue = (key, index) => {
+            pickerState[key].splice(index, 1);
+            renderPicker(key);
+        };
+
+        const getPickerValues = (key) => [...(pickerState[key] || [])];
+
+        const setPickerValues = (key, values) => {
+            const cfg = pickerConfigs[key] || { options: [], multi: true };
+            const allowed = values.filter(v => cfg.options.includes(v));
+            pickerState[key] = cfg.multi ? allowed : allowed.slice(0, 1);
+            renderPicker(key);
+        };
+
+        const clearPicker = (key) => setPickerValues(key, []);
+
+        // Older saves stored a single string; normalise to an array
+        const toList = (value) => Array.isArray(value) ? value : (value ? [value] : []);
+
+
+        // ========== UI BUILDERS ==========
+        let selectedTraits = new Set();
+
+        // Appearance summary now lives in the pinned dashboard. This keeps the existing
+        // call sites working: any appearance change refreshes the dashboard.
+        const getAppearanceText = () => {
+            const hairStyle = getHairStyleByIndex(document.getElementById('hairStyleSlider')?.value || 0);
+            const hairColor = getHairColorByIndex(document.getElementById('hairColorSlider')?.value || 0);
+            const eyeColor = getEyeColorByIndex(document.getElementById('eyeColorSlider')?.value || 0);
+            const skinShade = getSkinShadeLabel(document.getElementById('skinShadeSlider')?.value || 50);
+            const physique = getPhysiqueLabel(document.getElementById('physiqueSlider')?.value || 50);
+            const traits = Array.from(selectedTraits).sort();
+
+            return `${hairStyle} ${hairColor} hair, ${eyeColor} eyes, ${skinShade} skin, ${physique} build.${traits.length > 0 ? ' ' + traits.join(', ') + '.' : ''}`;
+        };
+
+        const updateAppearancePreview = () => {
+            renderDashboard();
+        };
+
+        const toggleTrait = (trait) => {
+            if (selectedTraits.has(trait)) {
+                selectedTraits.delete(trait);
+            } else {
+                selectedTraits.add(trait);
+            }
+            updateSelectedTraitsDisplay();
+            updateAppearancePreview();
+        };
+
+        const updateSelectedTraitsDisplay = () => {
+            // Update physical traits display
+            const physicalSelected = Array.from(selectedTraits).filter(t => PHYSICAL_TRAITS.includes(t));
+            document.getElementById('physicalTraitsSelected').innerHTML = physicalSelected.map(trait => `
+                <span class="chip">
+                    ${trait}
+                    <button type="button" class="chip-remove" onclick="removeTrait('${trait}')">✕</button>
+                </span>
+            `).join('');
+
+            // Update behavior traits display
+            const behaviorSelected = Array.from(selectedTraits).filter(t => BEHAVIOR_TRAITS.includes(t));
+            document.getElementById('behaviorTraitsSelected').innerHTML = behaviorSelected.map(trait => `
+                <span class="chip">
+                    ${trait}
+                    <button type="button" class="chip-remove" onclick="removeTrait('${trait}')">✕</button>
+                </span>
+            `).join('');
+
+            // Update personality traits display
+            const personalitySelected = Array.from(selectedTraits).filter(t => PERSONALITY_TRAITS.includes(t));
+            document.getElementById('personalityTraitsSelected').innerHTML = personalitySelected.map(trait => `
+                <span class="chip">
+                    ${trait}
+                    <button type="button" class="chip-remove" onclick="removeTrait('${trait}')">✕</button>
+                </span>
+            `).join('');
+        };
+
+        const removeTrait = (trait) => {
+            selectedTraits.delete(trait);
+            updateSelectedTraitsDisplay();
+            updateAppearancePreview();
+        };
+
+        const setupAppearanceSliders = () => {
+            const eyeColorSlider = document.getElementById('eyeColorSlider');
+            const hairColorSlider = document.getElementById('hairColorSlider');
+            const hairStyleSlider = document.getElementById('hairStyleSlider');
+            const eyeColorValue = document.getElementById('eyeColorValue');
+            const hairColorValue = document.getElementById('hairColorValue');
+            const hairStyleValue = document.getElementById('hairStyleValue');
+
+            eyeColorSlider.addEventListener('input', () => {
+                eyeColorValue.textContent = getEyeColorByIndex(eyeColorSlider.value);
+                updateAppearancePreview();
+            });
+
+            hairColorSlider.addEventListener('input', () => {
+                hairColorValue.textContent = getHairColorByIndex(hairColorSlider.value);
+                updateAppearancePreview();
+            });
+
+            hairStyleSlider.addEventListener('input', () => {
+                hairStyleValue.textContent = getHairStyleByIndex(hairStyleSlider.value);
+                updateAppearancePreview();
+            });
+
+            // Initialize labels
+            eyeColorValue.textContent = getEyeColorByIndex(eyeColorSlider.value);
+            hairColorValue.textContent = getHairColorByIndex(hairColorSlider.value);
+            hairStyleValue.textContent = getHairStyleByIndex(hairStyleSlider.value);
+        };
+
+        const setupTraitSliders = () => {
+            const physicalSlider = document.getElementById('physicalTraitSlider');
+            const behaviorSlider = document.getElementById('behaviorTraitSlider');
+            const personalitySlider = document.getElementById('personalityTraitSlider');
+            const physicalValue = document.getElementById('physicalTraitValue');
+            const behaviorValue = document.getElementById('behaviorTraitValue');
+            const personalityValue = document.getElementById('personalityTraitValue');
+
+            // Physical traits
+            physicalSlider.addEventListener('input', () => {
+                physicalValue.textContent = getPhysicalTraitByIndex(physicalSlider.value);
+            });
+
+            document.getElementById('addPhysicalBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                const trait = getPhysicalTraitByIndex(physicalSlider.value);
+                toggleTrait(trait);
+            });
+
+            // Behavior traits
+            behaviorSlider.addEventListener('input', () => {
+                behaviorValue.textContent = getBehaviorTraitByIndex(behaviorSlider.value);
+            });
+
+            document.getElementById('addBehaviorBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                const trait = getBehaviorTraitByIndex(behaviorSlider.value);
+                toggleTrait(trait);
+            });
+
+            // Personality traits
+            personalitySlider.addEventListener('input', () => {
+                personalityValue.textContent = getPersonalityTraitByIndex(personalitySlider.value);
+            });
+
+            document.getElementById('addPersonalityBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                const trait = getPersonalityTraitByIndex(personalitySlider.value);
+                toggleTrait(trait);
+            });
+
+            // Initialize labels
+            physicalValue.textContent = getPhysicalTraitByIndex(physicalSlider.value);
+            behaviorValue.textContent = getBehaviorTraitByIndex(behaviorSlider.value);
+            personalityValue.textContent = getPersonalityTraitByIndex(personalitySlider.value);
+        };
+
+
+        // Occupation grid functionality is now handled by archetype selection (setupArchetype)
+
+
+
+
+
+        // ========== TAB NAVIGATION ==========
+        // The generated prompt lives at the end of the character builder. Opening it
+        // collapses the other builder sections and brings it into view.
+        const revealPrompt = () => {
+            const section = document.getElementById('promptOutput').closest('.form-section');
+            document.querySelectorAll('#character-tab .form-section').forEach(sec => {
+                const isTarget = sec === section;
+                sec.classList.toggle('collapsed', !isTarget);
+                const toggle = sec.querySelector('.section-toggle');
+                if (toggle) toggle.setAttribute('aria-expanded', String(isTarget));
+            });
+            if (section.scrollIntoView) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
+        const switchTab = (tabName) => {
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName + '-tab').classList.add('active');
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+        };
+
+        // ========== WORLD ANCHOR RETRIEVAL ==========
+        const getWorldAnchor = (genre, variation) => {
+            const key = `${genre}-${variation}`;
+            return WORLD_ANCHORS[key] || WORLD_ANCHORS['Contemporary-Grounded Realism'] || 'The world awaits definition...';
+        };
+
+        const updateWorldAnchorDisplay = () => {
+            const genre = document.getElementById('genreSelect').value;
+            const genreAnchorText = document.getElementById('genreAnchorText');
+
+            if (genre) {
+                const variation = getGenreVariationByIndex(genre, document.getElementById('genreSpectrumSlider').value);
+                const anchor = getWorldAnchor(genre, variation);
+                genreAnchorText.textContent = anchor;
+            } else {
+                genreAnchorText.textContent = 'Select a genre to see the world foundation...';
+            }
+        };
+
+        // ========== EVENT LISTENERS ==========
+        document.getElementById('genreSelect').addEventListener('change', (e) => {
+            const genreSpectrumGroup = document.getElementById('genreSpectrumGroup');
+            const genreSpectrumSlider = document.getElementById('genreSpectrumSlider');
+            const genreSpectrumValue = document.getElementById('genreSpectrumValue');
+
+            if (e.target.value) {
+                const spectrum = GENRE_SPECTRUMS[e.target.value];
+                genreSpectrumSlider.max = spectrum.length - 1;
+                genreSpectrumSlider.value = 0;
+                genreSpectrumValue.textContent = getGenreVariationByIndex(e.target.value, 0);
+                genreSpectrumGroup.style.display = 'block';
+                updateWorldAnchorDisplay();
+            } else {
+                genreSpectrumGroup.style.display = 'none';
+                updateWorldAnchorDisplay();
+            }
+        });
+
+        document.getElementById('genreSpectrumSlider').addEventListener('input', (e) => {
+            const genre = document.getElementById('genreSelect').value;
+            if (genre) {
+                document.getElementById('genreSpectrumValue').textContent = getGenreVariationByIndex(genre, e.target.value);
+                updateWorldAnchorDisplay();
+            }
+        });
+
+
+        document.querySelectorAll('.tab-button').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.getElementById('createCharBtn').addEventListener('click', createCharacter);
+        document.getElementById('saveCharBtn').addEventListener('click', saveCharacter);
+        document.getElementById('suggestBaselineBtn').addEventListener('click', () => {
+            const occupation = document.getElementById('customOccupation').value.trim();
+            if (!occupation) {
+                alert('Please enter or select an occupation first');
+                return;
+            }
+            const presetKey = Object.keys(CLASS_CAPABILITIES).find(k => k.toLowerCase() === occupation.toLowerCase());
+            const suggestion = presetKey ? CLASS_CAPABILITIES[presetKey] : undefined;
+            if (suggestion) {
+                document.getElementById('progCapabilities').value = suggestion;
+            } else {
+                alert(`No preset capabilities for "${occupation}" — feel free to define your own.`);
+            }
+        });
+
+        document.getElementById('clearFormBtn').addEventListener('click', () => {
+            // Forget the loaded/created snapshot so Save can't write stale data
+            currentCharacter = null;
+            document.getElementById('saveCharBtn').style.display = 'none';
+            document.getElementById('saveNotesGroup').style.display = 'none';
+            document.getElementById('charName').value = '';
+            document.getElementById('charBackground').value = '';
+            document.getElementById('customGender').value = '';
+            document.getElementById('customGender').style.display = 'none';
+            clearPicker('gender');
+            document.getElementById('genreSelect').value = '';
+            clearPicker('genre');
+            document.getElementById('genreSpectrumGroup').style.display = 'none';
+            document.getElementById('genreAnchorText').textContent = 'Select a genre to see the world foundation...';
+            document.getElementById('worldName').value = '';
+            document.getElementById('worldLore').value = '';
+            document.getElementById('customOccupation').value = '';
+            document.querySelectorAll('.archetype-btn').forEach(b => b.classList.remove('selected'));
+            document.getElementById('archetypeSliderGroup').style.display = 'none';
+            document.getElementById('archetypeOccupationSlider').value = '0';
+            clearPicker('ancestry');
+            document.getElementById('customAncestry').value = '';
+            ['motivation', 'flaw'].forEach(name => setPickerValues(name, []));
+            document.getElementById('customSystemBehavior').value = '';
+            clearProgressionForm();
+            document.getElementById('skinShadeSlider').value = '50';
+            document.getElementById('physiqueSlider').value = '50';
+            document.getElementById('eyeColorSlider').value = '0';
+            document.getElementById('hairColorSlider').value = '0';
+            document.getElementById('hairStyleSlider').value = '0';
+            document.getElementById('skinShadeValue').textContent = 'Medium';
+            document.getElementById('physiqueValue').textContent = 'Average';
+            document.getElementById('eyeColorValue').textContent = 'Pale Blue';
+            document.getElementById('hairColorValue').textContent = 'Platinum Blonde';
+            document.getElementById('hairStyleValue').textContent = 'Short Cropped';
+            document.querySelectorAll('input[name="appearanceTraits"]').forEach(c => c.checked = false);
+            setPickerValues('systemHandling', ['None']);
+            clearPicker('primaryTone');
+            clearPicker('secondaryModifiers');
+            document.getElementById('customSystemInputGroup').style.display = 'none';
+            selectedTraits.clear();
+            updateSelectedTraitsDisplay();
+            updateAppearancePreview();
+        });
+
+        document.getElementById('copyPromptBtn').addEventListener('click', () => {
+            const text = document.getElementById('promptOutput').textContent;
+            if (text.includes('Select a character')) {
+                alert('Please create a character first');
+                return;
+            }
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Prompt copied to clipboard!');
+            });
+        });
+
+        const setupArchetype = () => {
+            const archetypeButtons = document.querySelectorAll('.archetype-btn');
+            const archetypeSliderGroup = document.getElementById('archetypeSliderGroup');
+            const archetypeSlider = document.getElementById('archetypeOccupationSlider');
+            const archetypeOccupationValue = document.getElementById('archetypeOccupationValue');
+            const selectOccupationBtn = document.getElementById('selectOccupationBtn');
+            const customOccupationInput = document.getElementById('customOccupation');
+
+            let currentArchetype = null;
+
+            // Handle archetype button clicks
+            archetypeButtons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const archetype = btn.dataset.archetype;
+                    currentArchetype = archetype;
+
+                    // Update button selection
+                    archetypeButtons.forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+
+                    // Show slider and update max value
+                    archetypeSliderGroup.style.display = 'block';
+                    const occupations = ARCHETYPE_OCCUPATIONS[archetype];
+                    archetypeSlider.max = occupations.length - 1;
+                    archetypeSlider.value = 0;
+
+                    // Update occupation display
+                    archetypeOccupationValue.textContent = occupations[0];
+                });
+            });
+
+            // Handle archetype occupation slider input
+            archetypeSlider.addEventListener('input', () => {
+                if (currentArchetype) {
+                    const occupations = ARCHETYPE_OCCUPATIONS[currentArchetype];
+                    const index = parseInt(archetypeSlider.value);
+                    archetypeOccupationValue.textContent = occupations[index];
+                }
+            });
+
+            // Handle select occupation button
+            selectOccupationBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (currentArchetype) {
+                    const occupations = ARCHETYPE_OCCUPATIONS[currentArchetype];
+                    const index = parseInt(archetypeSlider.value);
+                    customOccupationInput.value = occupations[index];
+                    // Clear archetype selection after selecting
+                    archetypeButtons.forEach(b => b.classList.remove('selected'));
+                    archetypeSliderGroup.style.display = 'none';
+                    currentArchetype = null;
+                }
+            });
+        };
+
+        const setupSliders = () => {
+            const skinShadeSlider = document.getElementById('skinShadeSlider');
+            const physiqueSlider = document.getElementById('physiqueSlider');
+            const skinShadeValue = document.getElementById('skinShadeValue');
+            const physiqueValue = document.getElementById('physiqueValue');
+
+            skinShadeSlider.addEventListener('input', () => {
+                skinShadeValue.textContent = getSkinShadeLabel(skinShadeSlider.value);
+                updateAppearancePreview();
+            });
+
+            physiqueSlider.addEventListener('input', () => {
+                physiqueValue.textContent = getPhysiqueLabel(physiqueSlider.value);
+                updateAppearancePreview();
+            });
+
+            // Initialize labels
+            skinShadeValue.textContent = getSkinShadeLabel(skinShadeSlider.value);
+            physiqueValue.textContent = getPhysiqueLabel(physiqueSlider.value);
+
+            // Setup appearance sliders
+            setupAppearanceSliders();
+            // Setup trait sliders
+            setupTraitSliders();
+            // Setup archetype selection
+            setupArchetype();
+
+            // Initialize appearance preview
+            updateAppearancePreview();
+        };
+
+        // ========== THEME SWITCHING ==========
+        const setTheme = (theme) => {
+            const isLight = theme === 'light';
+            if (isLight) document.documentElement.setAttribute('data-theme', 'light');
+            else document.documentElement.removeAttribute('data-theme');
+
+            document.getElementById('themeToggleIcon').textContent = isLight ? '☀️' : '🌙';
+            document.getElementById('themeLightBtn').setAttribute('aria-pressed', String(isLight));
+            document.getElementById('themeDarkBtn').setAttribute('aria-pressed', String(!isLight));
+
+            // Persist preference (storage can be blocked in some previews)
+            try { localStorage.setItem('reality-bridge-theme', isLight ? 'light' : 'dark'); } catch (e) {}
+        };
+
+        const initTheme = () => {
+            let saved = 'dark';
+            try { saved = localStorage.getItem('reality-bridge-theme') || 'dark'; } catch (e) {}
+            setTheme(saved === 'light' ? 'light' : 'dark');
+        };
+
+        const toggleTheme = () => {
+            const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+            setTheme(isLight ? 'dark' : 'light');
+        };
+
+        // ========== PROGRESSION BUILDER ==========
+        const PROGRESSION_COMPONENTS = [
+            { value: 'Stats', hint: 'Core attributes' },
+            { value: 'HP', hint: 'Health' },
+            { value: 'MP', hint: 'Magic or mana pool' },
+            { value: 'Stamina', hint: 'Endurance and exertion' },
+            { value: 'EXP', hint: 'Experience earned through play' },
+            { value: 'Level', hint: 'Advancement tier' },
+            { value: 'Class Capabilities', hint: 'What the class enables. Skills come from play.' },
+            { value: 'Inventory', hint: 'Items and carried gear' }
+        ];
+
+        // EXP curves: total EXP needed to reach a level. Level 1 is the start.
+        const FIVE_E_THRESHOLDS = [0, 0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000];
+        const EXP_CURVES = {
+            'Steady': { hint: 'Every level costs the same: 1000 EXP.', total: (L) => 1000 * (L - 1) },
+            'Accelerating': { hint: 'Each level costs more than the last: 500, 1000, 1500 and so on.', total: (L) => 250 * (L - 1) * L },
+            'Doubling': { hint: 'Each level costs twice the last, starting at 500.', total: (L) => 500 * (2 ** (L - 1) - 1) },
+            'D&D 5E': { hint: 'The standard 5E XP table, capped at level 20.', total: (L) => FIVE_E_THRESHOLDS[Math.min(L, 20)] },
+            'Custom': { hint: 'Enter the total EXP for each level yourself.', total: null }
+        };
+        const parseCustomCurve = (text) => (text || '').split(/[,\s]+/).filter(Boolean).map(Number).filter(n => Number.isFinite(n) && n >= 0);
+        // Total EXP needed to reach a level. exp = { curve, custom }. An empty custom curve falls back to Steady.
+        const expTotalAt = (exp, level) => {
+            const name = exp.curve || 'Steady';
+            if (name === 'Custom') {
+                const list = parseCustomCurve(exp.custom);
+                if (!list.length) return EXP_CURVES.Steady.total(level);
+                if (level <= 1) return 0;
+                return list[Math.min(level - 2, list.length - 1)];
+            }
+            return (EXP_CURVES[name] || EXP_CURVES.Steady).total(level);
+        };
+        // Starting EXP is always the threshold of the starting level, whatever was stored
+        const startExpOf = (p) => expTotalAt(p.exp, parseInt(p.level.start, 10) || 1);
+
+        // Totals for levels 2 to 10, so the model can read thresholds without computing them
+        const buildExpTable = (exp) => {
+            const parts = [];
+            for (let L = 2; L <= 10; L++) parts.push(`${L}: ${expTotalAt(exp, L)}`);
+            return parts.join(', ');
+        };
+        const LEVEL_OPTIONS = Array.from({ length: 20 }, (_, i) => String(i + 1));
+        const syncCurveGroup = () => {
+            document.getElementById('customCurveGroup').style.display = getPickerValues('expCurve')[0] === 'Custom' ? 'block' : 'none';
+        };
+        // Starting EXP always snaps to the threshold of the starting level
+        const snapExp = () => {
+            const exp = { curve: getPickerValues('expCurve')[0] || 'Steady', custom: document.getElementById('progCustomCurve').value };
+            const level = parseInt(getPickerValues('startLevel')[0] || '1', 10);
+            document.getElementById('progExpStart').value = expTotalAt(exp, level);
+        };
+
+        // Starting HP / MP / Stamina come from the stat allocation. Parses "Name 12" pairs, so
+        // "STR 15 (+2)" reads as STR 15. A missing stat falls back to a default.
+        const parseStats = (text) => {
+            const out = {};
+            const re = /([A-Za-z]+)\s+(-?\d+)/g;
+            let m;
+            while ((m = re.exec(text || '')) !== null) out[m[1].toLowerCase()] = parseInt(m[2], 10);
+            return out;
+        };
+        const statOr = (s, key, fallback) => (s[key] !== undefined ? s[key] : fallback);
+        // Base values at level 1 when nothing is entered
+        const RESOURCE_DEFAULTS = { hp: 10, mp: 0, stamina: 10 };
+        const resourceGain = (p, key) => {
+            const g = parseFloat(p[key].gain);
+            return Number.isFinite(g) ? g : 0;
+        };
+        // Maximum at the starting level: base plus gain for each level above 1. Current starts at this maximum.
+        const resourceMax = (p, key) => {
+            const b = parseFloat(p[key].max);
+            const base = Number.isFinite(b) ? b : RESOURCE_DEFAULTS[key];
+            return base + resourceGain(p, key) * ((parseInt(p.level.start, 10) || 1) - 1);
+        };
+
+        // Stat block presets: stat line, components to track, and how uncertain actions resolve
+        const STAT_BLOCKS = {
+            'Basic RPG': {
+                stats: 'Strength 5, Agility 5, Endurance 5, Wits 5, Charm 5 (scale 1 to 10)',
+                components: ['HP', 'Stamina', 'MP', 'EXP', 'Level'],
+                derive: (s) => ({ hp: 10 + 2 * statOr(s, 'endurance', 5), stamina: 2 * statOr(s, 'endurance', 5), mp: 2 * statOr(s, 'wits', 5) }),
+                gain: () => ({ hp: 5, stamina: 2, mp: 2 }),
+                expRule: 'completing scenes and overcoming obstacles',
+                expCurve: 'Steady',
+                resolution: 'Resolve uncertain actions with 2d6 plus the relevant stat: 10 or more succeeds, 7 to 9 succeeds at a cost, 6 or less fails. Stamina is physical exertion, drawn down by Endurance-based actions. MP is mental and arcane, drawn down by Wits-based actions.'
+            },
+            'D&D 5E': {
+                stats: 'STR 15 (+2), DEX 14 (+2), CON 13 (+1), INT 12 (+1), WIS 10 (+0), CHA 8 (-1)',
+                components: ['HP', 'EXP', 'Level', 'Class Capabilities'],
+                derive: (s) => ({ hp: 10 + Math.floor((statOr(s, 'con', 10) - 10) / 2) }),
+                gain: (s) => ({ hp: 5 + Math.floor((statOr(s, 'con', 10) - 10) / 2) }),
+                expRule: 'combat, quests and roleplay milestones',
+                expCurve: 'D&D 5E',
+                resolution: 'Resolve uncertain actions with d20 plus the relevant modifier against a DC set by the scene. Use the 5E rules for saves, advantage and disadvantage.'
+            },
+            'Apocalyptic / Sci-Fi': {
+                stats: 'Grit 3, Reflex 3, Wits 2, Tech 2, Presence 1 (scale 1 to 5)',
+                components: ['HP', 'Stamina', 'Inventory'],
+                derive: (s) => ({ hp: 10 + 2 * statOr(s, 'grit', 3), stamina: 6 + statOr(s, 'grit', 3) }),
+                gain: () => ({ hp: 2, stamina: 1 }),
+                expRule: '',
+                expCurve: 'Steady',
+                resolution: 'Resolve uncertain actions with 2d6 plus the relevant stat: 10 or more succeeds, 7 to 9 succeeds with a cost or a worsened situation, 6 or less fails and the situation turns against the character.'
+            }
+        };
+
+        const fillDerivedValues = (name, text) => {
+            const block = STAT_BLOCKS[name];
+            if (!block) return;
+            const stats = parseStats(text);
+            const d = block.derive ? block.derive(stats) : {};
+            const g = block.gain ? block.gain(stats) : {};
+            const fill = (key, maxId, gainId) => {
+                if (d[key] !== undefined) document.getElementById(maxId).value = d[key];
+                if (g[key] !== undefined) document.getElementById(gainId).value = g[key];
+            };
+            fill('hp', 'progHpMax', 'progHpGain');
+            fill('stamina', 'progStaminaMax', 'progStaminaGain');
+            fill('mp', 'progMpMax', 'progMpGain');
+        };
+
+        const applyStatBlock = (name) => {
+            const block = STAT_BLOCKS[name];
+            if (!block) return;
+            document.getElementById('progStats').value = block.stats;
+            fillDerivedValues(name, block.stats);
+            setPickerValues('progression', [...new Set([...getPickerValues('progression'), 'Stats', ...block.components])]);
+            applyProgressionVisibility(getPickerValues('progression'));
+            // Fill the rule fields only when empty, so typed values are kept
+            if (block.expRule && !document.getElementById('progExpRule').value) document.getElementById('progExpRule').value = block.expRule;
+            setPickerValues('expCurve', [block.expCurve]);
+            syncCurveGroup();
+            snapExp();
+        };
+
+        const emptyProgression = () => ({
+            components: [], statBlock: '', stats: '',
+            hp: { max: '', gain: '' }, mp: { max: '', gain: '' }, stamina: { max: '', gain: '' },
+            exp: { start: '0', rule: '', curve: 'Steady', custom: '' }, level: { start: '1' },
+            classSkills: '', inventory: { items: '', limit: '' }
+        });
+
+        // Older saves hold a plain baseline string and no progression object
+        const normalizeProgression = (p, legacyBaseline) => {
+            const base = emptyProgression();
+            if (p && typeof p === 'object') {
+                return {
+                    ...base, ...p,
+                    components: (p.components || []).map(c => (c === 'Class Skills' ? 'Class Capabilities' : c)),
+                    hp: { ...base.hp, ...p.hp }, mp: { ...base.mp, ...p.mp },
+                    stamina: { ...base.stamina, ...p.stamina },
+                    exp: { ...base.exp, ...p.exp }, level: { ...base.level, ...p.level },
+                    inventory: { ...base.inventory, ...p.inventory }
+                };
+            }
+            return { ...base, components: legacyBaseline ? ['Class Capabilities'] : [], classSkills: legacyBaseline || '' };
+        };
+
+        const applyProgressionVisibility = (vals) => {
+            document.querySelectorAll('.prog-field').forEach(field => {
+                field.style.display = vals.includes(field.dataset.comp) ? 'block' : 'none';
+            });
+        };
+
+        const readProgressionForm = () => {
+            const v = (id) => document.getElementById(id).value.trim();
+            return {
+                components: getPickerValues('progression'),
+                statBlock: getPickerValues('statBlock')[0] || '',
+                stats: v('progStats'),
+                hp: { max: v('progHpMax'), gain: v('progHpGain') },
+                mp: { max: v('progMpMax'), gain: v('progMpGain') },
+                stamina: { max: v('progStaminaMax'), gain: v('progStaminaGain') },
+                exp: { start: v('progExpStart'), rule: v('progExpRule'), curve: getPickerValues('expCurve')[0] || 'Steady', custom: v('progCustomCurve') },
+                level: { start: getPickerValues('startLevel')[0] || '1' },
+                classSkills: v('progCapabilities'),
+                inventory: { items: v('progInventory'), limit: v('progInventoryLimit') }
+            };
+        };
+
+        const writeProgressionForm = (p) => {
+            const set = (id, val) => { document.getElementById(id).value = val ?? ''; };
+            set('progStats', p.stats);
+            set('progHpMax', p.hp.max); set('progHpGain', p.hp.gain);
+            set('progMpMax', p.mp.max); set('progMpGain', p.mp.gain);
+            set('progStaminaMax', p.stamina.max); set('progStaminaGain', p.stamina.gain);
+            set('progExpStart', p.exp.start); set('progExpRule', p.exp.rule);
+            setPickerValues('startLevel', [String(p.level.start || 1)]);
+            set('progCustomCurve', p.exp.custom);
+            setPickerValues('expCurve', [p.exp.curve || 'Steady']);
+            syncCurveGroup();
+            set('progCapabilities', p.classSkills);
+            set('progInventory', p.inventory.items); set('progInventoryLimit', p.inventory.limit);
+            setPickerValues('statBlock', p.statBlock ? [p.statBlock] : []);
+            setPickerValues('progression', p.components || []);
+            applyProgressionVisibility(getPickerValues('progression'));
+        };
+
+        const clearProgressionForm = () => writeProgressionForm(emptyProgression());
+
+        // Prompt text for the tracked components
+        const resourceLine = (p, label, key) => {
+            const max = resourceMax(p, key);
+            const gain = resourceGain(p, key);
+            return `- ${label}: current ${max}, max ${max} at level ${parseInt(p.level.start, 10) || 1}${gain ? `, rises ${gain} per level` : ''}`;
+        };
+
+        const buildProgressionPrompt = (p) => {
+            const on = (c) => p.components.includes(c);
+            const lines = [];
+            if (on('Stats') && p.statBlock && STAT_BLOCKS[p.statBlock]) lines.push(`- Stat block: ${p.statBlock}. ${STAT_BLOCKS[p.statBlock].resolution}`);
+            if (on('Stats') && p.stats) lines.push(`- Stats: ${p.stats}`);
+            if (on('HP')) lines.push(resourceLine(p, 'HP', 'hp'));
+            if (on('MP')) lines.push(resourceLine(p, 'MP', 'mp'));
+            if (on('Stamina')) lines.push(resourceLine(p, 'Stamina', 'stamina'));
+            if (on('EXP')) lines.push(`- EXP: start ${startExpOf(p)}${p.exp.rule ? `, earned by ${p.exp.rule}` : ''}`);
+            if (on('EXP')) lines.push(`- EXP curve: ${p.exp.curve || 'Steady'}. Total EXP to reach each level: ${buildExpTable(p.exp)}`);
+            if (on('Level')) lines.push(`- Level: start ${p.level.start || '1'}`);
+            if (on('Class Capabilities')) lines.push(`- Class capabilities: ${(p.classSkills || 'not yet defined').replace(/\.$/, '')}. No skills are set at creation; skills are gained in play.`);
+            if (on('Inventory')) lines.push(`- Inventory: starting items ${p.inventory.items || 'none'}${p.inventory.limit ? `, carrying limit ${p.inventory.limit}` : ''}`);
+            return lines.length ? lines.join('\n') : 'No progression tracked. Let mechanics emerge naturally from narrative.';
+        };
+
+        // Surfacing level -> visibility word for each live state line
+        const SURFACE_SHOW = { None: 'hidden', Contextual: 'on change', Explicit: 'after significant actions', Custom: 'custom' };
+        const STATE_LABEL = { HP: 'HP', MP: 'MP', Stamina: 'STAMINA', EXP: 'EXP', Level: 'LEVEL', Stats: 'STATS', 'Class Capabilities': 'CAPABILITIES', Inventory: 'INVENTORY' };
+        const SHOW_WHEN = {
+            HP: 'it changes materially or reaches a critical level',
+            MP: 'it changes materially or reaches a critical level',
+            Stamina: 'it runs low during exertion',
+            EXP: 'it is awarded in a way the player would notice',
+            Level: 'it advances',
+            Stats: 'a stat changes',
+            'Class Capabilities': 'a new skill is gained in play',
+            Inventory: 'a trigger in the Inventory Surfacing rules fires'
+        };
+
+        // The live state holds exactly the core fields plus one line per tracked component.
+        // Each line carries its visibility, taken from the surfacing level.
+        const buildLiveState = (p, handling, customBehavior, worldLabel, toneLabel) => {
+            const on = (c) => p.components.includes(c);
+            const show = SURFACE_SHOW[handling] || 'hidden';
+            const tag = (text) => `${text} | show: ${show}`;
+            const pool = (label, key) => {
+                const max = resourceMax(p, key);
+                const gain = resourceGain(p, key);
+                return tag(`${label} | current: ${max} | max: ${max}${gain ? ` (+${gain} per level)` : ''}`);
+            };
+            const lines = [`WORLD | ${worldLabel}`, 'LOCATION | [Current location — update each turn]', `TONE | ${toneLabel}`];
+
+            if (on('Stats') && p.stats) lines.push(tag(`STATS | ${p.stats}`));
+            if (on('HP')) lines.push(pool('HP', 'hp'));
+            if (on('MP')) lines.push(pool('MP', 'mp'));
+            if (on('Stamina')) lines.push(pool('STAMINA', 'stamina'));
+            if (on('EXP')) lines.push(tag(`EXP | current: ${startExpOf(p)} | next level at: ${expTotalAt(p.exp, (parseInt(p.level.start, 10) || 1) + 1)}`));
+            if (on('Level')) lines.push(tag(`LEVEL | current: ${p.level.start || '1'}`));
+            if (on('Class Capabilities')) {
+                if (p.classSkills) lines.push(tag(`CAPABILITIES | ${p.classSkills}`));
+                lines.push(tag('SKILLS | none yet; add each skill when it is gained in play'));
+            }
+            if (on('Inventory')) lines.push(tag(`INVENTORY | ${p.inventory.items || '[empty]'}${p.inventory.limit ? ` | limit: ${p.inventory.limit}` : ''}`));
+
+            lines.push('THREADS | [Up to 5 entries: ACTIVE or CLOSED | who | what | when | where. A thread closes when its outcome is resolved, shows as CLOSED for one turn, then is removed.]');
+            return lines.join('\n');
+        };
+
+        // One rule per tracked component, from the chosen surfacing level
+        const buildSurfacingRules = (p, handling, customBehavior) => {
+            if (!p.components.length) return '- Nothing is tracked beyond threads. Let mechanics stay in the narrative.';
+            return p.components.map(c => {
+                const label = STATE_LABEL[c] || c;
+                if (handling === 'Custom') return `- ${label}: ${customBehavior}`;
+                if (handling === 'Explicit') return `- ${label}: after significant actions, state the change briefly as old to new.`;
+                if (handling === 'Contextual') return `- ${label}: show only when ${SHOW_WHEN[c]}.`;
+                if (c === 'Inventory') return '- INVENTORY: hidden until a keyword trigger fires. Then name the items in the narration, without counts or the limit.';
+                return `- ${label}: hidden. Show its effects only through narration.`;
+            }).join('\n');
+        };
+
+        // Keyword triggers that surface inventory in the narration, each with the one action to offer
+        const buildInventorySurfacing = (p) => {
+            if (!p.components.includes('Inventory')) return '';
+            return [
+                '- Watch the player action and the narration for these keywords and close synonyms. Surface only what the trigger needs, then offer one set of choices.',
+                '- ADD (find, pick up, take, loot, receive, gain): show the items added and the new count. Offer: Keep / Equip / Drop.',
+                '- BUY (buy, purchase, pay for, shop): show the item and its price. Check the character can afford it. Offer: Buy / Haggle / Leave.',
+                '- TRADE or SELL (sell, trade, barter, swap, pawn): list the matching items from INVENTORY. Offer: which items to give, and what to take in return.',
+                '- DROP (drop, discard, leave behind, throw away): name the item. Offer: Drop it / Keep it.',
+                '- CHECK (inventory, bag, pack, pockets, what do I have, look through): show the full INVENTORY with its limit. Offer: what the character does with it.',
+                '- After the player chooses, resolve it in the narration, update INVENTORY in the hidden state, and say what changed. If the carrying limit would be exceeded, say so and offer what to drop.',
+                '- Never list the full inventory unless the player checks it.'
+            ].join('\n');
+        };
+
+        // How growth happens and how it reaches the player, for the selected components and surfacing mode
+        const buildGrowthRules = (p, handling, customBehavior) => {
+            const on = (c) => p.components.includes(c);
+            const rules = [];
+            if (on('EXP')) rules.push(`- EXP is earned ${p.exp.rule ? `through ${p.exp.rule}` : 'through meaningful play'}. Record each award in the live block.`);
+            if (on('Level')) rules.push('- Level advances when total EXP reaches the next threshold in the EXP table. Record the advance and reflect it in what the character can do.');
+            if (on('Level') && (on('HP') || on('MP') || on('Stamina'))) rules.push('- Each Level advance raises max HP, MP and Stamina by their per-level gain, and may improve stats. Record every change in the live block.');
+            if (on('Stats')) rules.push('- Stats change only through Level advances or major events. Record any change in the STATS line.');
+            if (on('HP') || on('MP') || on('Stamina')) rules.push('- Resource current values change only through resolved events. Recovery comes from rest, time, or what the world provides.');
+            if (on('Class Capabilities')) rules.push('- Skills are never set in advance. Add a skill to the SKILLS line only when the character gains it in play, and raise it only after repeated successful use under pressure. Class capabilities say what the class enables; they do not set skill levels.');
+            if (on('Inventory')) rules.push('- Items enter or leave INVENTORY only through narrative events: finding, buying, using, losing, or giving. Respect the carrying limit if one is set.');
+            if (rules.length) rules.push('- Set challenges the character can meet with effort. Success and failure should both move the state, so growth comes from play.');
+            const surfacing = {
+                None: 'Narrative only. Show growth through the world and the character: new capability, changed confidence, consequences. Never show numbers in the narration. The hidden state comment is the only place numbers appear.',
+                Contextual: 'Surface a change only when it matters to the scene: a level-up, an item that changes the situation, a resource at a critical level.',
+                Explicit: 'After significant actions, briefly note EXP gained, resource changes, and item changes.',
+                Custom: `Follow the custom surfacing rule: ${customBehavior}`
+            };
+            rules.push(`- Surfacing: ${surfacing[handling] || surfacing.None}`);
+            return rules.join('\n');
+        };
+
+        // ========== SYSTEM: EXPORT / IMPORT ==========
+        const setSystemStatus = (msg, ok) => {
+            const el = document.getElementById('systemStatus');
+            el.textContent = msg;
+            el.style.color = ok ? 'var(--accent-success)' : 'var(--accent-danger)';
+        };
+
+        const exportCharacters = async () => {
+            if (!db) return setSystemStatus('Storage is not ready yet. Try again in a moment.', false);
+
+            const records = await new Promise((resolve, reject) => {
+                const request = db.transaction(['characters'], 'readonly').objectStore('characters').getAll();
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+            if (!records.length) return setSystemStatus('No saved characters to export yet.', false);
+
+            // Ids are dropped: IndexedDB assigns new ones when the file is imported
+            const payload = {
+                app: 'reality-bridge',
+                format: 1,
+                exportedAt: new Date().toISOString(),
+                characters: records.map(({ id, ...rest }) => rest)
+            };
+
+            const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `reality-bridge-characters-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            setSystemStatus(`Exported ${records.length} saved version(s).`, true);
+        };
+
+        const importCharacters = async (file) => {
+            if (!db) return setSystemStatus('Storage is not ready yet. Try again in a moment.', false);
+
+            let data;
+            try {
+                data = JSON.parse(await file.text());
+            } catch (e) {
+                return setSystemStatus('That file is not valid JSON.', false);
+            }
+
+            const list = Array.isArray(data) ? data : (data && data.app === 'reality-bridge' ? data.characters : null);
+            if (!Array.isArray(list)) return setSystemStatus('That file is not a Reality Bridge export.', false);
+
+            const valid = list.filter(c => c && typeof c === 'object' && typeof c.name === 'string' && c.name.trim());
+            if (!valid.length) return setSystemStatus('No valid characters found in that file.', false);
+
+            const transaction = db.transaction(['characters'], 'readwrite');
+            const store = transaction.objectStore('characters');
+            valid.forEach(c => {
+                const { id, ...rest } = c;
+                store.add(rest);
+            });
+
+            await new Promise((resolve, reject) => {
+                transaction.oncomplete = resolve;
+                transaction.onerror = () => reject(transaction.error);
+                transaction.onabort = () => reject(transaction.error);
+            });
+
+            renderSavedCharacters();
+            setSystemStatus(`Imported ${valid.length} character version(s).`, true);
+        };
+
+        // ========== COLLAPSIBLE SECTIONS ==========
+        // Character builder only: one section open at a time. Tapping a closed section
+        // opens it, and focusing a field in a closed section opens it too.
+        const initAccordion = () => {
+            const sections = Array.from(document.querySelectorAll('#character-tab .form-section'));
+            const openSection = (target) => {
+                sections.forEach(sec => sec.classList.toggle('collapsed', sec !== target));
+            };
+
+            sections.forEach(section => {
+                const heading = section.querySelector(':scope > h2');
+                if (!heading) return;
+
+                const body = document.createElement('div');
+                body.className = 'section-body';
+                Array.from(section.childNodes).forEach(node => {
+                    if (node !== heading) body.appendChild(node);
+                });
+
+                const toggle = document.createElement('button');
+                toggle.type = 'button';
+                toggle.className = 'section-toggle';
+                toggle.setAttribute('aria-expanded', 'true');
+                toggle.innerHTML = `<span>${heading.textContent}</span><span class="chev">▾</span>`;
+
+                heading.remove();
+                section.replaceChildren(toggle, body);
+
+                toggle.addEventListener('click', () => {
+                    const isClosed = section.classList.contains('collapsed');
+                    if (isClosed) openSection(section);
+                    else section.classList.add('collapsed');
+                    sections.forEach(sec => sec.querySelector('.section-toggle').setAttribute('aria-expanded', String(!sec.classList.contains('collapsed'))));
+                });
+
+                body.addEventListener('focusin', () => {
+                    if (section.classList.contains('collapsed')) openSection(section);
+                });
+            });
+
+            if (sections.length) openSection(sections[0]);
+        };
+
+        // ========== CHARACTER DASHBOARD ==========
+        // Summary of the current build. Reads the form and picker state only, so it
+        // stays correct after picks, removals, typing, and loading a save.
+        const renderDashboard = () => {
+            const el = document.getElementById('charDashboard');
+            if (!el) return;
+
+            const list = (arr) => (arr && arr.length ? arr.join(', ') : '');
+            const name = document.getElementById('charName').value.trim();
+            const gender = getPickerValues('gender')[0] || '';
+            const occupation = document.getElementById('customOccupation').value.trim();
+
+            const genre = getPickerValues('genre')[0] || '';
+            const variation = genre ? (document.getElementById('genreSpectrumValue')?.textContent || '') : '';
+
+            const ancestry = getPickerValues('ancestry')[0] || '';
+            const subtype = ancestry && ancestry !== 'Custom' ? (getPickerValues('ancestrySub')[0] || '') : '';
+            let ancestryText = '';
+            if (ancestry === 'Custom') ancestryText = document.getElementById('customAncestry').value.trim() || 'Custom';
+            else if (ancestry) ancestryText = subtype ? `${ancestry} (${subtype})` : ancestry;
+
+            const tone = getPickerValues('primaryTone')[0] || '';
+            const secondary = list(getPickerValues('secondaryModifiers'));
+            const toneText = [tone, secondary].filter(Boolean).join(' + ');
+
+            const rows = [
+                { k: 'Genre', v: genre ? (variation ? `${genre} · ${variation}` : genre) : '' },
+                { k: 'Ancestry', v: ancestryText },
+                { k: 'Appearance', v: getAppearanceText(), wide: true },
+                { k: 'Tone', v: toneText, wide: true },
+                { k: 'Motivation', v: list(getPickerValues('motivation')) },
+                { k: 'Flaw', v: list(getPickerValues('flaw')) },
+                { k: 'Surfacing', v: getPickerValues('systemHandling')[0] || 'None' },
+                { k: 'Tracking', v: list(getPickerValues('progression')), wide: true },
+            ];
+
+            const title = name || 'Unnamed character';
+            const sub = [gender, occupation].filter(Boolean).join(' · ') || 'No occupation yet';
+
+            el.innerHTML = `
+                <div class="dash-head">
+                    <strong>${escapeHtml(title)}</strong>
+                    <span>${escapeHtml(sub)}</span>
+                </div>
+                <dl class="dash-grid">
+                    ${rows.map(r => `
+                        <div class="${r.wide ? 'wide' : ''}">
+                            <dt>${r.k}</dt>
+                            <dd class="${r.v ? '' : 'empty'}">${escapeHtml(r.v || '—')}</dd>
+                        </div>`).join('')}
+                </dl>`;
+        };
+
+        // ========== INITIALIZATION ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize theme
+            initTheme();
+
+            // Setup theme toggle button
+            document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+            document.getElementById('themeLightBtn').addEventListener('click', () => setTheme('light'));
+            document.getElementById('themeDarkBtn').addEventListener('click', () => setTheme('dark'));
+            document.getElementById('exportCharsBtn').addEventListener('click', () => {
+                exportCharacters().catch(err => setSystemStatus(`Export failed: ${err.message || err}`, false));
+            });
+            document.getElementById('importCharsBtn').addEventListener('click', () => document.getElementById('importCharsFile').click());
+            document.getElementById('importCharsFile').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                e.target.value = '';
+                if (file) importCharacters(file).catch(err => setSystemStatus(`Import failed: ${err.message || err}`, false));
+            });
+
+            // Build UI
+            buildPicker('genre', {
+                options: Object.keys(GENRE_SPECTRUMS),
+                onChange: (vals) => {
+                    const select = document.getElementById('genreSelect');
+                    const next = vals[0] || '';
+                    if (select.value !== next) {
+                        select.value = next;
+                        select.dispatchEvent(new Event('change'));
+                    }
+                }
+            });
+            buildPicker('gender', {
+                options: ['Male', 'Female', 'Non-Binary', 'Custom'],
+                onChange: (vals) => {
+                    document.getElementById('customGender').style.display = vals[0] === 'Custom' ? 'block' : 'none';
+                }
+            });
+            buildPicker('systemHandling', {
+                options: SYSTEM_HANDLING.map(s => s.value),
+                hints: Object.fromEntries(SYSTEM_HANDLING.map(s => [s.value, s.description])),
+                onChange: (vals) => {
+                    document.getElementById('customSystemInputGroup').style.display = vals[0] === 'Custom' ? 'block' : 'none';
+                }
+            });
+            buildPicker('primaryTone', { options: PRIMARY_TONES });
+            buildPicker('secondaryModifiers', { options: SECONDARY_MODIFIERS, multi: true });
+            buildPicker('motivation', { options: MOTIVATIONS, multi: true });
+            buildPicker('flaw', { options: FLAWS, multi: true });
+            buildPicker('ancestry', {
+                options: ANCESTRIES,
+                onChange: (vals) => {
+                    const race = vals[0];
+                    document.getElementById('customAncestry').style.display = race === 'Custom' ? 'block' : 'none';
+                    const subtypes = ANCESTRY_SUBTYPES[race] || [];
+                    document.getElementById('ancestrySubGroup').style.display = subtypes.length ? 'block' : 'none';
+                    buildPicker('ancestrySub', { options: subtypes });
+                }
+            });
+            document.getElementById('deriveStatsBtn').addEventListener('click', () => {
+                const name = getPickerValues('statBlock')[0];
+                if (name) fillDerivedValues(name, document.getElementById('progStats').value);
+            });
+            buildPicker('expCurve', {
+                options: Object.keys(EXP_CURVES),
+                hints: Object.fromEntries(Object.keys(EXP_CURVES).map(k => [k, EXP_CURVES[k].hint])),
+                onChange: () => { syncCurveGroup(); snapExp(); }
+            });
+            buildPicker('startLevel', { options: LEVEL_OPTIONS, onChange: snapExp });
+            // Every progression starts at level 1 unless a different starting level is chosen
+            setPickerValues('startLevel', ['1']);
+            snapExp();
+            document.getElementById('progCustomCurve').addEventListener('input', snapExp);
+            buildPicker('statBlock', {
+                options: Object.keys(STAT_BLOCKS),
+                onChange: (vals) => applyStatBlock(vals[0])
+            });
+            buildPicker('progression', {
+                options: PROGRESSION_COMPONENTS.map(c => c.value),
+                hints: Object.fromEntries(PROGRESSION_COMPONENTS.map(c => [c.value, c.hint])),
+                multi: true,
+                onChange: applyProgressionVisibility
+            });
+            setupSliders();
+            initAccordion();
+            // Keep the dashboard in step with any form, picker, or save/load change
+            document.addEventListener('input', renderDashboard);
+            document.addEventListener('change', renderDashboard);
+            document.addEventListener('click', () => setTimeout(renderDashboard, 0));
+            renderDashboard();
+            initDB().then(() => {
+                renderSavedCharacters();
+            });
+        });
+    </script>
+</body>
+</html>

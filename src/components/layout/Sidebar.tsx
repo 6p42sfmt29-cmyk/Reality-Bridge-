@@ -1,0 +1,68 @@
+import {
+  Layers3,
+  Sparkles,
+  X,
+} from 'lucide-react'
+import {
+  PrimaryNavigation,
+  type SectionId,
+} from '../navigation/PrimaryNavigation'
+
+type SidebarProps = {
+  activeSection: SectionId
+  isOpen: boolean
+  onNavigate: (section: SectionId) => void
+  onClose: () => void
+}
+
+export function Sidebar({
+  activeSection,
+  isOpen,
+  onNavigate,
+  onClose,
+}: SidebarProps) {
+  return (
+    <aside className={`sidebar ${isOpen ? 'sidebar-open' : ''}`}>
+      <div className="brand">
+        <div className="brand-mark">
+          <Layers3 size={21} strokeWidth={1.8} />
+        </div>
+        <div className="brand-name">
+          reality<span>bridge</span>
+          <small>CHARACTER STUDIO</small>
+        </div>
+        <button
+          className="mobile-close icon-button"
+          onClick={onClose}
+          aria-label="Close navigation"
+        >
+          <X size={19} />
+        </button>
+      </div>
+
+      <div className="workspace-identity">
+        <div className="workspace-icon">R</div>
+        <div className="workspace-label">
+          <strong>My creative space</strong>
+          <span>Personal workspace</span>
+        </div>
+      </div>
+
+      <div className="nav-label">WORKSPACE</div>
+      <PrimaryNavigation
+        activeSection={activeSection}
+        onNavigate={onNavigate}
+      />
+
+      <div className="sidebar-bottom">
+        <div className="sidebar-tip">
+          <div className="tip-icon">
+            <Sparkles size={16} />
+          </div>
+          <strong>Ideas become worlds.</strong>
+          <p>Start with a character. See where their story takes you.</p>
+        </div>
+      </div>
+    </aside>
+  )
+}

@@ -1,14 +1,23 @@
 {
   "name": "reality-bridge",
   "private": true,
+  "version": "0.1.0",
   "type": "module",
-  "description": "Reality Bridge character tool. Native ES modules; no build step and no runtime dependencies.",
   "scripts": {
-    "test": "node --test \"tests/**/*.test.mjs\"",
-    "test:e2e": "node tests/e2e/smoke.mjs && node tests/e2e/progression.mjs && node tests/e2e/dashboard.mjs"
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^5.0.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "fake-indexeddb": "^6.2.9",
-    "puppeteer-core": "^23.11.1"
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.0"
   }
 }

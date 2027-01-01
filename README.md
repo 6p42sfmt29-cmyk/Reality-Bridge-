@@ -1,34 +1,58 @@
 # Reality Bridge
 
-A character tool for roleplay and character development. This branch contains the new build's foundation: a canonical character record, a state store, a versioned storage service, import/export, and a module registry. Feature screens (world, progression, prompt generation) are migrated in later stages.
+A browser-based character creation and persistent roleplay environment.
 
-## Running the app
+## Stage 1: Application foundation
 
-The app uses native ES modules, so it must be served over HTTP. Opening `index.html` directly from disk will not load the modules in Chrome-family browsers.
+This stage establishes the visual shell and navigation only. Character data, visual composition, progression, adventure configuration, and persistent sessions will be added in later stages.
 
-```bash
-python3 -m http.server 8765    # from the repository root
-# then open http://127.0.0.1:8765/index.html
-```
+## Stack
 
-Hosting: a static host is enough (for example Cloudflare Pages with no build step and the repository root as the output directory).
+- React
+- TypeScript
+- Vite
+- CSS
+- Lucide React icons
 
-## Tests
+## Local development
+
+Requires Node.js 20.19+ or 22.12+.
 
 ```bash
 npm install
-npm test            # unit and storage checks (Node built-in runner)
-CHROME_PATH=/usr/bin/google-chrome npm run test:e2e   # browser checks; the server above must be running
+npm run dev
 ```
 
-## Repository layout
+## Production build
 
-- `index.html`: the new build's page (minimal shell)
-- `src/app.js`: composition root; wires the store, services and shell together
-- `src/core/`: schema, state store, actions, registry (no DOM, no storage)
-- `src/services/`: storage (IndexedDB) and transfer (import/export)
-- `src/styles/`: design tokens and base layout
-- `tests/`: unit, storage and browser checks; `tests/fixtures/baseline/` holds prompt output from the previous single-file build
-- `reality_bridge_test.html`: the previous single-file build, unchanged, kept for reference until the migration is complete
+```bash
+npm run build
+npm run preview
+```
 
-See `docs/ARCHITECTURE.md`, `docs/DATA_SCHEMA.md`, `docs/CHANGELOG.md` and `docs/DEV_LOG.md`.
+Vite writes the production site to `dist/`.
+
+## Cloudflare Pages
+
+Connect the GitHub repository to Cloudflare Pages with:
+
+- Framework preset: Vite
+- Build command: `npm run build`
+- Build output directory: `dist`
+- Production branch: `main`
+
+## Stage 1 acceptance checklist
+
+- [ ] `npm install` completes successfully.
+- [ ] `npm run build` completes without TypeScript errors.
+- [ ] Overview, Characters, Adventures, and RP Sessions navigation works.
+- [ ] Mobile navigation opens and closes.
+- [ ] Layout works at desktop and mobile widths.
+- [ ] Empty states clearly communicate that later-stage functionality is not implemented yet.
+
+## Project principles
+
+- The legacy application is reference material, not a code foundation.
+- Character, adventure, and session data remain separate domain concepts.
+- UI components do not own domain rules.
+- Each implementation stage should leave the application buildable and usable.

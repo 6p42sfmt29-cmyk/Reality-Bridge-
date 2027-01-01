@@ -52,7 +52,7 @@ Connect the GitHub repository to Cloudflare Pages with:
 
 ## Project principles
 
-- The legacy application is reference material, not a code foundation.
+- The application is built with React and TypeScript using Vite.
 - Character, adventure, and session data remain separate domain concepts.
 - UI components do not own domain rules.
 - Each implementation stage should leave the application buildable and usable.

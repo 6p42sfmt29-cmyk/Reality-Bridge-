@@ -58,3 +58,18 @@ Connect the GitHub repository to Cloudflare Pages with:
 
 Historical files may be retained separately by the project owner; they are not
 part of the active repository.
+
+## Silverline Worlds integration
+
+Silverline Worlds is planned as an additive evolution of this React application.
+The existing shell, pages, styles, and Vite/TypeScript configuration remain the
+foundation; the integration plan describes how they can grow incrementally
+without a scaffold replacement or speculative dependencies.
+
+- [Integration guide](docs/INTEGRATION_GUIDE.md)
+- [Repository map](docs/REPOSITORY_MAP.md)
+- [Integration diagrams](docs/INTEGRATION_DIAGRAMS.md)
+- [Implementation sequence](docs/IMPLEMENTATION_SEQUENCE.md)
+
+These documents describe future direction, not implemented features. Follow the
+staged acceptance criteria and keep the app buildable after each change.

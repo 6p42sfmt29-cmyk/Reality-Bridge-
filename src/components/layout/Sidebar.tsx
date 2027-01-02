@@ -1,8 +1,4 @@
-import {
-  Layers3,
-  Sparkles,
-  X,
-} from 'lucide-react'
+import { Layers3, Sparkles, X } from 'lucide-react'
 import {
   PrimaryNavigation,
   type SectionId,
@@ -22,17 +18,22 @@ export function Sidebar({
   onClose,
 }: SidebarProps) {
   return (
-    <aside className={`sidebar ${isOpen ? 'sidebar-open' : ''}`}>
+    <aside
+      id="primary-sidebar"
+      className={`sidebar ${isOpen ? 'sidebar-open' : ''}`}
+      aria-label="Silverline Worlds navigation"
+    >
       <div className="brand">
-        <div className="brand-mark">
+        <div className="brand-mark" aria-hidden="true">
           <Layers3 size={21} strokeWidth={1.8} />
         </div>
         <div className="brand-name">
-          reality<span>bridge</span>
-          <small>CHARACTER STUDIO</small>
+          silverline<span> worlds</span>
+          <small>CREATIVE WORKSPACE</small>
         </div>
         <button
           className="mobile-close icon-button"
+          type="button"
           onClick={onClose}
           aria-label="Close navigation"
         >
@@ -41,14 +42,13 @@ export function Sidebar({
       </div>
 
       <div className="workspace-identity">
-        <div className="workspace-icon">R</div>
+        <div className="workspace-icon" aria-hidden="true">S</div>
         <div className="workspace-label">
-          <strong>My creative space</strong>
-          <span>Personal workspace</span>
+          <strong>Personal workspace</strong>
+          <span>Local preview</span>
         </div>
       </div>
 
-      <div className="nav-label">WORKSPACE</div>
       <PrimaryNavigation
         activeSection={activeSection}
         onNavigate={onNavigate}
@@ -59,8 +59,8 @@ export function Sidebar({
           <div className="tip-icon">
             <Sparkles size={16} />
           </div>
-          <strong>Ideas become worlds.</strong>
-          <p>Start with a character. See where their story takes you.</p>
+          <strong>Play is the destination.</strong>
+          <p>Creation is the opportunity. Build what you want to experience.</p>
         </div>
       </div>
     </aside>

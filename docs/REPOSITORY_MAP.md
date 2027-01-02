@@ -21,6 +21,7 @@ Reality-Bridge-/
 │   ├── IMPLEMENTATION_PLAN.md
 │   ├── PRODUCT_DEFINITION.md
 │   ├── UI_UX_SPEC.md
+│   ├── SHELL_FOUNDATION.md
 │   ├── INTEGRATION_GUIDE.md
 │   ├── REPOSITORY_MAP.md
 │   ├── INTEGRATION_DIAGRAMS.md
@@ -37,12 +38,15 @@ Reality-Bridge-/
     ├── pages/
     │   ├── OverviewPage.tsx
     │   ├── CharactersPage.tsx
+    │   ├── WorldPage.tsx
     │   ├── AdventuresPage.tsx
-    │   └── SessionsPage.tsx
+    │   ├── SessionsPage.tsx
+    │   └── PlatformAreaPage.tsx
     └── styles/
         ├── tokens.css
         ├── global.css
-        └── app.css
+        ├── app.css
+        └── shell-foundation.css
 ```
 
 ## Target layout after incremental integration
@@ -93,11 +97,14 @@ src/
 | `src/components/navigation/PrimaryNavigation.tsx` | Four section destinations | Explore, Play, Create/Studios, Library and Community destinations as implemented |
 | `src/pages/OverviewPage.tsx` | Overview | Dashboard |
 | `src/pages/CharactersPage.tsx` | Character placeholder | Character Studio page adapter |
-| `src/pages/AdventuresPage.tsx` | Combined adventures/worlds placeholder | Transitional entry, then separate module pages |
+| `src/pages/WorldPage.tsx` | World Studio foundation placeholder | World Studio page adapter |
+| `src/pages/AdventuresPage.tsx` | Adventure Studio foundation placeholder | Adventure Studio page adapter |
 | `src/pages/SessionsPage.tsx` | Session placeholder | RP Space page adapter |
+| `src/pages/PlatformAreaPage.tsx` | Planned-area placeholder | Content Library and Community entry states |
 | `src/styles/tokens.css` | Fonts and CSS variables | Silverline visual tokens |
 | `src/styles/global.css` | Global resets and focus style | Global accessible base styles |
-| `src/styles/app.css` | Shell and page styling | Existing shell styles, later split by feature where useful |
+| `src/styles/app.css` | Existing shell and page styling | Existing styles retained as base |
+| `src/styles/shell-foundation.css` | New navigation, dashboard, and accessibility styles | Silverline shell refinements |
 
 ## Root configuration policy
 

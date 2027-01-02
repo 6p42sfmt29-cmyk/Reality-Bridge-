@@ -1,42 +1,67 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { AdventuresPage } from './pages/AdventuresPage'
 import { CharactersPage } from './pages/CharactersPage'
 import { OverviewPage } from './pages/OverviewPage'
 import { SessionsPage } from './pages/SessionsPage'
+import { WorldPage } from './pages/WorldPage'
+import { PlatformAreaPage } from './pages/PlatformAreaPage'
 import { AppShell } from './components/layout/AppShell'
 import type { SectionId } from './components/navigation/PrimaryNavigation'
 
-const pageCopy = {
-  overview: {
+type PageHeader = {
+  eyebrow: string
+  title: string
+  description: string
+}
+
+const pageCopy: Record<SectionId, PageHeader> = {
+  dashboard: {
     eyebrow: 'YOUR CREATIVE SPACE',
-    title: 'A world of possibilities.',
-    description: 'Create someone worth exploring. Build a world worth returning to.',
+    title: 'Create freely. Play your way.',
+    description: 'Explore the creative pillars as the Silverline workspace takes shape.',
   },
   characters: {
-    eyebrow: 'CHARACTER LIBRARY',
+    eyebrow: 'CHARACTER STUDIO',
     title: 'Every story starts somewhere.',
-    description: 'Create, shape, and revisit the characters you bring to life.',
+    description: 'A foundation for character identity, personality, history, and relationships.',
+  },
+  worlds: {
+    eyebrow: 'WORLD STUDIO',
+    title: 'Build a world worth returning to.',
+    description: 'A foundation for places, people, histories, and the rules of a world.',
   },
   adventures: {
-    eyebrow: 'YOUR WORLDS',
-    title: 'Build a place to get lost in.',
-    description: 'Shape the setting, atmosphere, and rules behind each adventure.',
+    eyebrow: 'ADVENTURE STUDIO',
+    title: 'Give your world somewhere to go.',
+    description: 'A foundation for scenarios, quests, encounters, and narrative experiences.',
   },
-  sessions: {
-    eyebrow: 'CONTINUING STORIES',
-    title: 'Pick up where you left off.',
-    description: 'Your stories are designed to carry their history forward.',
+  rp: {
+    eyebrow: 'RP SPACE',
+    title: 'Step into the story.',
+    description: 'A future space for bringing characters, worlds, and adventures together.',
   },
-} satisfies Record<SectionId, { eyebrow: string; title: string; description: string }>
+  library: {
+    eyebrow: 'CONTENT LIBRARY',
+    title: 'A growing collection of ideas.',
+    description: 'Find reusable content and play-ready experiences as the library develops.',
+  },
+  community: {
+    eyebrow: 'COMMUNITY',
+    title: 'Create better things together.',
+    description: 'Discover creators, groups, and collaborative projects as the community grows.',
+  },
+}
 
 export default function App() {
-  const [section, setSection] = useState<SectionId>('overview')
+  const [section, setSection] = useState<SectionId>('dashboard')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
-  const navigate = (next: SectionId) => {
+  const navigate = useCallback((next: SectionId) => {
     setSection(next)
     setMobileMenuOpen(false)
-  }
+  }, [])
+  const openMobileMenu = useCallback(() => setMobileMenuOpen(true), [])
+  const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), [])
 
   return (
     <AppShell
@@ -44,13 +69,16 @@ export default function App() {
       mobileMenuOpen={mobileMenuOpen}
       page={pageCopy[section]}
       onNavigate={navigate}
-      onOpenMobileMenu={() => setMobileMenuOpen(true)}
-      onCloseMobileMenu={() => setMobileMenuOpen(false)}
+      onOpenMobileMenu={openMobileMenu}
+      onCloseMobileMenu={closeMobileMenu}
     >
-      {section === 'overview' && <OverviewPage onNavigate={navigate} />}
+      {section === 'dashboard' && <OverviewPage onNavigate={navigate} />}
       {section === 'characters' && <CharactersPage onNavigate={navigate} />}
+      {section === 'worlds' && <WorldPage onNavigate={navigate} />}
       {section === 'adventures' && <AdventuresPage onNavigate={navigate} />}
-      {section === 'sessions' && <SessionsPage onNavigate={navigate} />}
+      {section === 'rp' && <SessionsPage onNavigate={navigate} />}
+      {section === 'library' && <PlatformAreaPage area="library" onNavigate={navigate} />}
+      {section === 'community' && <PlatformAreaPage area="community" onNavigate={navigate} />}
     </AppShell>
   )
 }

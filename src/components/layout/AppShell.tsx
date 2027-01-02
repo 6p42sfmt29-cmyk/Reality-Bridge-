@@ -1,15 +1,16 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Menu } from 'lucide-react'
 import { Sidebar } from './Sidebar'
-import {
-  type SectionId,
-} from '../navigation/PrimaryNavigation'
+import { type SectionId } from '../navigation/PrimaryNavigation'
 
 const sectionLabels: Record<SectionId, string> = {
-  overview: 'Overview',
-  characters: 'Characters',
-  adventures: 'Adventures',
-  sessions: 'RP Sessions',
+  dashboard: 'Dashboard',
+  characters: 'Character Studio',
+  worlds: 'World Studio',
+  adventures: 'Adventure Studio',
+  rp: 'RP Space',
+  library: 'Content Library',
+  community: 'Community',
 }
 
 type AppShellProps = {
@@ -31,8 +32,21 @@ export function AppShell({
   onCloseMobileMenu,
   children,
 }: AppShellProps) {
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onCloseMobileMenu()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [mobileMenuOpen, onCloseMobileMenu])
+
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
+
       <Sidebar
         activeSection={activeSection}
         isOpen={mobileMenuOpen}
@@ -43,24 +57,34 @@ export function AppShell({
       {mobileMenuOpen && (
         <button
           className="mobile-scrim"
+          type="button"
           aria-label="Close navigation overlay"
           onClick={onCloseMobileMenu}
         />
       )}
 
-      <main className="main-area">
+      <main className="main-area" id="main-content" tabIndex={-1}>
         <header className="topbar">
           <button
             className="mobile-menu icon-button"
+            type="button"
             onClick={onOpenMobileMenu}
             aria-label="Open navigation"
+            aria-controls="primary-sidebar"
+            aria-expanded={mobileMenuOpen}
           >
             <Menu size={20} />
           </button>
-          <div className="breadcrumb">
-            <span>Workspace</span>
-            <span className="crumb-slash">/</span>
+
+          <div className="breadcrumb" aria-label="Current workspace">
+            <span>Silverline Worlds</span>
+            <span className="crumb-slash" aria-hidden="true">/</span>
             <strong>{sectionLabels[activeSection]}</strong>
+          </div>
+
+          <div className="shell-status">
+            <span className="status-dot" aria-hidden="true" />
+            FOUNDATION BUILD
           </div>
         </header>
 
@@ -76,8 +100,8 @@ export function AppShell({
           {children}
 
           <footer className="page-footer">
-            <span>REALITY BRIDGE <i>·</i> CHARACTER STUDIO</span>
-            <span>Make a character. Find a story.</span>
+            <span>SILVERLINE WORLDS <i>·</i> CREATIVE WORKSPACE</span>
+            <span>Play is the destination. Creation is the opportunity.</span>
           </footer>
         </div>
       </main>

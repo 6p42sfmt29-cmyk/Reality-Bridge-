@@ -17,10 +17,11 @@ implemented rather than inherited from an earlier schema.
 
 ## Stage 1 is a presentation foundation
 
-The current app provides navigation and page shells only. Character data,
-adventure data, session continuity, authentication, and persistence are not
-implemented. The interface should not communicate that these capabilities
-already exist.
+The current app provides the Silverline Worlds shell, navigation, and
+informational page shells only. Character, world, adventure, and session
+workflows, authentication, persistence, and synchronization are not
+implemented. Content Library and Community remain planned platform areas. The
+interface should not communicate that these capabilities already exist.
 
 ## No router or persistence choice yet
 

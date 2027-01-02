@@ -13,17 +13,18 @@ export function CharactersPage({ onNavigate }: CharactersPageProps) {
         <span className="empty-spark spark-a">✦</span>
         <span className="empty-spark spark-b">✧</span>
       </div>
-      <div className="eyebrow">A BLANK CANVAS</div>
-      <h2>Your character library is waiting.</h2>
+      <div className="eyebrow">CHARACTER STUDIO FOUNDATION</div>
+      <h2>Your character workspace is ready to take shape.</h2>
       <p>
-        Character creation is not available yet. This area will hold your
-        characters once that workflow is implemented.
+        The Studio will bring together character identity, personality,
+        background, relationships, development, and portable character content.
       </p>
       <button
         className="secondary-button"
-        onClick={() => onNavigate('overview')}
+        type="button"
+        onClick={() => onNavigate('worlds')}
       >
-        Back to overview <ArrowUpRight size={15} />
+        Explore World Studio <ArrowUpRight size={15} />
       </button>
     </section>
   )

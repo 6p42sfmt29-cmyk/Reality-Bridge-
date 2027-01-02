@@ -6,8 +6,12 @@ implemented merely by appearing here.
 ## Stage 1 — Foundation
 
 - Establish the React, TypeScript, and Vite app shell.
-- Define the responsive layout, navigation, page boundaries, and visual system.
-- Keep workspace areas as honest, navigable empty states.
+- Establish Silverline Worlds branding and navigation for Dashboard, Character,
+  World, Adventure, RP Space, Content Library, and Community.
+- Define responsive shell behavior, page boundaries, keyboard dismissal, and
+  skip navigation.
+- Keep unfinished studios and platform areas clearly informational until their
+  workflows exist.
 
 ## Stage 2 — Character creation
 

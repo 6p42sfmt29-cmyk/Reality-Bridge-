@@ -2,10 +2,10 @@
 
 ## Purpose
 
-Reality Bridge is a browser-based studio for creating characters, building
-adventures and settings, and continuing roleplay stories with those creations.
-The product is being rebuilt from the ground up to support richer content and a
-clearer user experience.
+Silverline Worlds is a browser-based creative workspace for building
+characters, worlds, and adventures, then bringing those creations into
+roleplay experiences. The product is being developed incrementally to support
+richer content and a clearer user experience.
 
 ## Intended experience
 
@@ -18,14 +18,16 @@ clearer user experience.
 
 ## Current scope
 
-The current release is the Stage 1 application foundation: a responsive visual
-shell, navigation between the overview and three workspace areas, and empty
-states that communicate that feature workflows are not implemented yet. It does
-not currently create or persist character, adventure, or session data.
+The current release is the shell foundation: responsive navigation across the
+Dashboard, Character Studio, World Studio, Adventure Studio, RP Space, Content
+Library, and Community. The Studios and RP workflows are informational
+placeholders; Content Library and Community are explicitly planned. The app
+does not create or persist project content, provide accounts, or synchronize
+data.
 
 ## Product principles
 
-- Keep character, adventure, and session concepts separate.
+- Keep character, world, adventure, and session concepts separate.
 - Make primary tasks discoverable and provide clear empty states.
 - Prefer a cohesive, accessible experience across desktop and mobile.
 - Keep each delivery buildable while the product is developed in stages.

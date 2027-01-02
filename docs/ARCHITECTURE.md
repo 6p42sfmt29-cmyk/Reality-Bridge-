@@ -2,9 +2,9 @@
 
 ## Technology
 
-Reality Bridge is a client-rendered React and TypeScript application built with
-Vite. `vite.config.ts` enables the React plugin and writes the production bundle
-to `dist/`. TypeScript uses strict checking for application source.
+Silverline Worlds is a client-rendered React and TypeScript application built
+with Vite. `vite.config.ts` enables the React plugin and writes the production
+bundle to `dist/`. TypeScript uses strict checking for application source.
 
 ## Active application structure
 
@@ -15,7 +15,8 @@ src/
 ├── styles/
 │   ├── tokens.css
 │   ├── global.css
-│   └── app.css
+│   ├── app.css
+│   └── shell-foundation.css
 ├── components/
 │   ├── layout/
 │   │   ├── AppShell.tsx
@@ -25,30 +26,37 @@ src/
 └── pages/
     ├── OverviewPage.tsx
     ├── CharactersPage.tsx
+    ├── WorldPage.tsx
     ├── AdventuresPage.tsx
-    └── SessionsPage.tsx
+    ├── SessionsPage.tsx
+    └── PlatformAreaPage.tsx
 ```
 
-- `main.tsx` imports the style layers and mounts `App` in React strict mode.
-- `App.tsx` owns the selected workspace section and composes the shell with the
-  corresponding page.
+- `main.tsx` mounts `App` in React strict mode and imports the existing global
+  styles plus the additive shell stylesheet.
+- `App.tsx` owns the selected section and composes the shell with its page.
 - `components/layout/` implements the shared workspace frame and responsive
   sidebar.
-- `components/navigation/` defines section identifiers and navigation
-  presentation.
-- `pages/` contains the overview and the current placeholder views for
-  characters, adventures, and sessions.
-- `styles/tokens.css` defines fonts, colors, and design tokens;
-  `styles/global.css` defines browser-wide defaults; `styles/app.css` styles
-  the application shell and page content.
+- `components/navigation/` defines typed destinations and their presentation.
+- `pages/` contains the Dashboard, four foundational workspace placeholders,
+  and a shared planned-state page for Content Library and Community.
+- `styles/tokens.css` defines fonts and design tokens; `global.css` defines
+  browser-wide defaults; `app.css` retains the existing application styling;
+  `shell-foundation.css` layers the new navigation, dashboard, and accessibility
+  refinements.
 
 ## Current runtime behavior
 
-The selected section and mobile-sidebar visibility are held in React component
-state. Navigation updates the active page without changing the URL. The current
-application has no router, persistence, authentication, account, settings, or
-domain data workflows. Workspace and account-related visual elements must not
-imply these capabilities until they are implemented.
+The selected section and mobile drawer visibility are held in React component
+state. Selecting a destination changes the visible page without changing the
+URL. The drawer can be closed with Escape, its close control, the backdrop, or
+by selecting a destination; a skip link moves keyboard users to the main
+content.
+
+The current application has no router, persistence, authentication, account,
+sync, or domain-data workflows. Content Library and Community are informational
+planned areas. Workspace labels describe a local preview and do not claim that
+projects are saved.
 
 ## Boundaries and future growth
 
@@ -57,9 +65,6 @@ presentation in `pages/`, and domain behavior out of presentation components as
 workflows are added. Introduce domain models, services, routing, or persistence
 when product requirements define their behavior; they are not part of the
 current foundation.
-
-Historical application files are intentionally excluded from the repository.
-The React application is the only active source of truth.
 
 ## Commands
 

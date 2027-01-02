@@ -13,17 +13,18 @@ export function AdventuresPage({ onNavigate }: AdventuresPageProps) {
         <span className="empty-spark spark-a">✦</span>
         <span className="empty-spark spark-b">✧</span>
       </div>
-      <div className="eyebrow">A BLANK CANVAS</div>
-      <h2>Your next world starts here.</h2>
+      <div className="eyebrow">ADVENTURE STUDIO FOUNDATION</div>
+      <h2>Give your world somewhere to go.</h2>
       <p>
-        Adventure and world creation are not available yet. This area will
-        provide a home for those experiences when they are implemented.
+        This workspace will focus on scenarios, quests, encounters, narrative
+        structure, and assembling adventures from reusable content.
       </p>
       <button
         className="secondary-button"
-        onClick={() => onNavigate('characters')}
+        type="button"
+        onClick={() => onNavigate('worlds')}
       >
-        Explore characters <ArrowUpRight size={15} />
+        Explore World Studio <ArrowUpRight size={15} />
       </button>
     </section>
   )

@@ -13,11 +13,14 @@ The current application has:
 - `src/components/navigation/PrimaryNavigation.tsx`: typed section IDs and primary navigation items.
 - `src/pages/OverviewPage.tsx`: current overview/dashboard page.
 - `src/pages/CharactersPage.tsx`: current character workspace placeholder.
-- `src/pages/AdventuresPage.tsx`: current combined adventures/worlds placeholder.
+- `src/pages/WorldPage.tsx`: current World Studio foundation placeholder.
+- `src/pages/AdventuresPage.tsx`: current Adventure Studio foundation placeholder.
 - `src/pages/SessionsPage.tsx`: current RP sessions placeholder.
+- `src/pages/PlatformAreaPage.tsx`: shared planned-state page for Content Library and Community.
 - `src/styles/tokens.css`: global design tokens and font setup.
 - `src/styles/global.css`: browser-wide defaults and focus styling.
 - `src/styles/app.css`: existing shell and page styling.
+- `src/styles/shell-foundation.css`: additive navigation, dashboard, and accessibility styling.
 
 These are active foundations. Preserve them and evolve their responsibilities.
 
